@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import JoinBanner from '../components/JoinBanner.astro';
+import { projects } from '../data/content';
+import { url } from '../lib/utils';
+
+const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(--c-mednarodno)', 'var(--c-solidarnost)', 'var(--c-sport)'];
+---
+
+<Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
+  <PageHero
+    eyebrow="Projekti"
+    title="Več kot žur. <span class='highlight'>Veliko</span> več."
+    lead="Kultura, znanje, solidarnost in podpora – naši projekti trajajo skozi vse leto. Vsakega izvajajo aktivisti, ki so nekoč prišli na prvi dogodek tako kot ti."
+  />
+
+  <section class="section section--tight">
+    <div class="container projects">
+      {
+        projects.map((p, i) => (
+          <article class="project card reveal" id={p.id} style={`--accent:${accents[i % accents.length]}`}>
+            <div class="project__side">
+              <span class="icon-badge project__icon">
+                <Icon name={p.icon} size={30} />
+              </span>
+              <span class="chip">{p.area}</span>
+            </div>
+            <div class="project__main">
+              <h2>{p.title}</h2>
+              <p>{p.text}</p>
+              <ul class="project__bullets">
+                {p.bullets.map((b) => (
+                  <li>
+                    <Icon name="Check" size={18} /> {b}
+                  </li>
+                ))}
+              </ul>
+              {p.cta && (
+                <a href={url(p.cta.href)} class="link-arrow">
+                  {p.cta.label} <Icon name="ArrowRight" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="idea card">
+        <Icon name="Lightbulb" size={44} />
+        <div>
+          <h2>Manjka projekt, ki bi ga ti rad_a izpeljal_a?</h2>
+          <p>Največ naših projektov se je začelo kot ideja enega študenta. Povej nam svojo – pomagamo z ekipo, prostorom in izkušnjami.</p>
+        </div>
+        <a href={url('/sodeluj/#ideja')} class="btn btn--primary">Predlagaj idejo <Icon name="ArrowRight" /></a>
+      </div>
+    </div>
+  </section>
+
+  <JoinBanner compact />
+</Base>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 2.4vw, 28px);
+  }
+  .project {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 22px;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .project:target {
+    box-shadow: 0 0 0 4px var(--sun), var(--shadow-lg);
+  }
+  .project__side {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 10px;
+  }
+  .project__icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: var(--accent);
+  }
+  .project h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    margin-bottom: 10px;
+  }
+  .project p {
+    color: var(--ink-2);
+  }
+  .project__bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .project__bullets li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .project__bullets :global(svg) {
+    color: var(--kms);
+    flex-shrink: 0;
+  }
+  @media (max-width: 900px) {
+    .projects {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .project {
+      grid-template-columns: 1fr;
+    }
+    .project__side {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+    }
+  }
+  .idea {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+    background: var(--sun);
+  }
+  .idea h2 {
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    margin-bottom: 6px;
+  }
+  .idea p {
+    margin: 0;
+  }
+  @media (max-width: 800px) {
+    .idea {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

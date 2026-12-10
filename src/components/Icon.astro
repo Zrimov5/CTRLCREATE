@@ -1,0 +1,33 @@
+---
+import * as lucide from 'lucide-static';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 24, class: className = '', label } = Astro.props;
+
+// Lucide ne vsebuje več blagovnih znamk, zato sta Instagram in YouTube dodana ročno.
+const brands: Record<string, string> = {
+  Instagram:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>',
+  Youtube:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>',
+};
+
+let svg = brands[name] ?? (lucide as Record<string, string>)[name];
+if (!svg) throw new Error(`Icon "${name}" ne obstaja v lucide-static.`);
+
+const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+svg = svg
+  .trim()
+  .replace(/<svg([^>]*)>/, (_m, attrs: string) => {
+    const cleaned = attrs.replace(/\s(width|height|class)="[^"]*"/g, '');
+    return `<svg${cleaned} width="${size}" height="${size}" class="icon ${className}" ${a11y}>`;
+  });
+---
+
+<Fragment set:html={svg} />

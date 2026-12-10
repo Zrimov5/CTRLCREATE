@@ -1,0 +1,116 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Newsletter from '../components/Newsletter.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import Icon from '../components/Icon.astro';
+import { site, JOIN_URL } from '../data/site';
+import { url } from '../lib/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideNewsletter?: boolean;
+}
+
+const { title, description = site.description, hideNewsletter = false } = Astro.props;
+const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih študentov';
+---
+
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#c62b2e" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="sl_SI" />
+    <meta property="og:image" content={site.logo} />
+    <link rel="preconnect" href="https://www.klub-kms.si" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skoči na vsebino</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    {!hideNewsletter && <Newsletter />}
+    <Footer />
+    <CommandPalette />
+
+    <a href={JOIN_URL} target="_blank" rel="noopener" class="fab-join" data-fab aria-label="Včlani se v KMŠ (odpre spletno prijavnico)">
+      <Icon name="Heart" size={20} /> Včlani se
+    </a>
+
+    <style>
+      .fab-join {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 40;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 20px;
+        border: var(--border);
+        border-radius: 999px;
+        background: var(--kms);
+        color: #fff;
+        font-family: var(--font-display);
+        font-weight: 800;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+        transform: translateY(120px);
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .fab-join.is-visible {
+        transform: none;
+      }
+      @media (max-width: 1200px) {
+        .fab-join {
+          display: inline-flex;
+        }
+      }
+    </style>
+
+    <script>
+      // Animacija pojavljanja elementov ob drsenju
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Plavajoči gumb "Včlani se" na mobilnih napravah – skrije se, ko je viden drug CTA za včlanitev.
+      const fab = document.querySelector<HTMLElement>('[data-fab]');
+      const ctas = document.querySelectorAll('[data-join-cta], .newsletter, .footer');
+      const visible = new Set<Element>();
+      const ctaObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+        update();
+      });
+      ctas.forEach((c) => ctaObserver.observe(c));
+      function update() {
+        fab?.classList.toggle('is-visible', window.scrollY > 500 && visible.size === 0);
+      }
+      window.addEventListener('scroll', update, { passive: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,208 @@
+---
+import Icon from './Icon.astro';
+import OpenStatus from './OpenStatus.astro';
+import { site, officeHours, nav, JOIN_URL } from '../data/site';
+import { url } from '../lib/utils';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer section--ink">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src={site.logo} alt="KMŠ – Klub mariborskih študentov" width="160" height="106" loading="lazy" decoding="async" />
+        <p>Skupnost mladih, ki že več kot 25 let popestri študentski vsakdan v Mariboru.</p>
+        <div class="footer__socials">
+          {
+            site.socials.map((s) => (
+              <a href={s.href} target="_blank" rel="noopener" class="social" aria-label={`${s.name} (odpre se v novem zavihku)`}>
+                <Icon name={s.icon} size={22} />
+              </a>
+            ))
+          }
+          <a href={`mailto:${site.email}`} class="social" aria-label="Pošlji e-pošto"><Icon name="Mail" size={22} /></a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="footer__h">Kontakt</h2>
+        <address>
+          <strong>{site.name}</strong><br />
+          {site.address.street}<br />
+          {site.address.city}
+        </address>
+        <p>
+          <a href={site.phone.href}>{site.phone.display}</a><br /><span class="muted">{site.phone.person}</span>
+        </p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+
+      <div>
+        <h2 class="footer__h">Uradne ure</h2>
+        <dl class="hours">
+          {
+            officeHours.map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd>{h.slots.length ? h.slots.map((s) => s.join('–')).join(', ') : 'zaprto'}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <OpenStatus rules={officeHours} class="footer__status" />
+      </div>
+
+      <div>
+        <h2 class="footer__h">Raziskuj</h2>
+        <ul class="footer__links">
+          {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__cta">
+      <p>Še nisi član? Včlanitev vzame le nekaj minut.</p>
+      <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun">
+        <Icon name="Heart" /> Včlani se
+      </a>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} Klub mariborskih študentov · Član <a href={site.partners[0].href} target="_blank" rel="noopener">Zveze ŠKIS</a> in <a href={site.partners[1].href} target="_blank" rel="noopener">ŠOS</a></p>
+      <p class="muted">Prototip prenove · natečaj CTRL+CREATE</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: clamp(56px, 8vw, 88px) 28px;
+    font-size: 0.98rem;
+  }
+  .footer a {
+    color: var(--cream);
+    text-decoration-color: rgba(251, 245, 236, 0.35);
+    text-underline-offset: 3px;
+  }
+  .footer a:hover {
+    color: var(--sun);
+  }
+  .footer__top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 0.8fr;
+    gap: 40px;
+  }
+  .footer__brand img {
+    width: 150px;
+    margin-bottom: 16px;
+  }
+  .footer__brand p {
+    opacity: 0.8;
+    max-width: 32ch;
+  }
+  .footer__h {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sun);
+    margin-bottom: 16px;
+  }
+  address {
+    font-style: normal;
+    margin-bottom: 1em;
+  }
+  .muted {
+    opacity: 0.65;
+    font-size: 0.88rem;
+  }
+  .hours {
+    margin: 0 0 16px;
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(251, 245, 236, 0.2);
+  }
+  .hours dd {
+    margin: 0;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .footer__links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .footer__links a {
+    text-decoration: none;
+  }
+  .footer__socials {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .social {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--cream);
+    border-radius: 14px;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .footer .social:hover {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--ink);
+  }
+  .footer__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 48px;
+    padding: 20px 24px;
+    border: 2px solid rgba(251, 245, 236, 0.25);
+    border-radius: var(--radius);
+  }
+  .footer__cta p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+  .footer .footer__cta .btn {
+    color: var(--ink);
+  }
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(251, 245, 236, 0.15);
+    font-size: 0.88rem;
+  }
+  .footer__bottom p {
+    margin: 0;
+  }
+  @media (max-width: 960px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .footer__top {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

@@ -1,0 +1,647 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import EventCard from '../components/EventCard.astro';
+import JoinBanner from '../components/JoinBanner.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import { JOIN_URL, values, photos, pisarnaHours } from '../data/site';
+import { events } from '../data/events';
+import { projects, news } from '../data/content';
+import { url, fmt, isExternal } from '../lib/utils';
+
+const sortedEvents = [...events].sort((a, b) => a.start.localeCompare(b.start));
+const offers = [
+  {
+    icon: 'PartyPopper',
+    title: 'Dogodki in zabava',
+    text: 'Koncerti, stand-up, open mic, izleti in Ftrgatev – vsak teden se nekaj dogaja.',
+    href: '/dogodki/',
+    color: 'var(--c-zabava)',
+  },
+  {
+    icon: 'GraduationCap',
+    title: 'Znanje in kariera',
+    text: 'Torkova predavanja, KMŠ Tech in delavnice, ki te pripravijo na življenje po faksu.',
+    href: '/projekti/',
+    color: 'var(--c-znanje)',
+  },
+  {
+    icon: 'HandHeart',
+    title: 'Skupnost in solidarnost',
+    text: 'Prostovoljske akcije, brezplačne inštrukcije in ekipa, na katero se lahko zaneseš.',
+    href: '/sodeluj/',
+    color: 'var(--c-solidarnost)',
+  },
+  {
+    icon: 'Coffee',
+    title: 'Pisarna',
+    text: 'Coworking in kavarna v centru mesta – tvoj prostor za učenje, delo in druženje.',
+    href: '/pisarna/',
+    color: 'var(--c-kultura)',
+  },
+];
+---
+
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <span class="sticker hero__sticker">25+ let v Mariboru</span>
+        <h1>
+          Študentski vsakdan.<br />Samo bolj <span class="highlight">ftrgan</span>.
+        </h1>
+        <p class="lead">
+          <strong>KMŠ – Klub mariborskih študentov</strong> je skupnost mladih iz Maribora in Pesnice. Organiziramo koncerte, predavanja,
+          izlete in dobrodelne akcije – in ti pomagamo iz študentskih let potegniti največ.
+        </p>
+        <div class="hero__actions" data-join-cta>
+          <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--lg">
+            <Icon name="Heart" /> Včlani se
+          </a>
+          <a href={url('/dogodki/')} class="btn btn--lg">
+            <Icon name="Calendar" /> Prihajajoči dogodki
+          </a>
+        </div>
+        <ul class="hero__ticks">
+          <li><Icon name="Check" size={18} /> Za študente in dijake</li>
+          <li><Icon name="Check" size={18} /> UE Maribor in Pesnica</li>
+          <li><Icon name="Check" size={18} /> Prijava v nekaj minutah</li>
+        </ul>
+      </div>
+
+      <div class="hero__visual" aria-hidden="false">
+        <figure class="hero__photo">
+          <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" fetchpriority="high" decoding="async" />
+        </figure>
+        <div class="hero__float hero__float--next card" data-next-event>
+          <span class="hero__float-label">Naslednji dogodek</span>
+          <a href={url(`/dogodki/#${sortedEvents[0].id}`)} data-next-link>
+            <strong data-next-title>{sortedEvents[0].title}</strong>
+          </a>
+          <span class="hero__float-meta" data-next-meta>{fmt.date(sortedEvents[0].start)} · {fmt.time(sortedEvents[0].start)}</span>
+        </div>
+        <div class="hero__float hero__float--heart" aria-hidden="true">
+          <Icon name="Heart" size={34} />
+        </div>
+        <div class="hero__float hero__float--tag">pune ftrgana družina</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-label={`Naše vrednote: ${values.join(', ')}`}>
+    <div class="marquee__track" aria-hidden="true">
+      {
+        [...values, ...values, ...values, ...values].map((v) => (
+          <span class="marquee__item">
+            {v}
+            <Icon name="Heart" size={22} />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- KAJ PONUJAMO -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Kaj je KMŠ?</p>
+          <h2>Društvo, ki popestri tvoj študentski vsakdan.</h2>
+        </div>
+        <p>
+          Smo neprofitno študentsko društvo. Z dogodki, projekti in podporo študentom ter dijakom ponujamo priložnosti za druženje,
+          osebnostno rast in aktivno preživljanje prostega časa.
+        </p>
+      </div>
+      <div class="grid grid-4 offers">
+        {
+          offers.map((o, i) => (
+            <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; transition-delay:${i * 70}ms`}>
+              <span class="icon-badge" style="background:var(--accent)">
+                <Icon name={o.icon} />
+              </span>
+              <h3>{o.title}</h3>
+              <p>{o.text}</p>
+              <span class="offer__more">
+                Več <Icon name="ArrowRight" size={18} />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ŠTEVILKE -->
+  <section class="section--ink stats">
+    <div class="container stats__grid">
+      <div class="stat reveal"><strong>25+</strong><span>let delovanja</span></div>
+      <div class="stat reveal"><strong>2×</strong><span>na teden dogodek v Pisarni</span></div>
+      <div class="stat reveal"><strong>8</strong><span>stalnih projektov</span></div>
+      <div class="stat reveal"><strong>∞</strong><span>prostora za tvoje ideje</span></div>
+    </div>
+  </section>
+
+  <!-- DOGODKI -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Napovednik</p>
+          <h2>Kaj se dogaja?</h2>
+        </div>
+        <a href={url('/dogodki/')} class="link-arrow">Vsi dogodki <Icon name="ArrowRight" /></a>
+      </div>
+      <div class="grid grid-3" data-upcoming data-limit="3">
+        {sortedEvents.map((e) => <div class="reveal" data-start={e.end}><EventCard event={e} linkToPage /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <JoinBanner />
+
+  <!-- PROJEKTI -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Projekti</p>
+          <h2>Od Lenta do božične večerje.</h2>
+        </div>
+        <a href={url('/projekti/')} class="link-arrow">Vsi projekti <Icon name="ArrowRight" /></a>
+      </div>
+    </div>
+    <div class="rail" tabindex="0" aria-label="Projekti KMŠ – drsni seznam">
+      {
+        projects.map((p) => (
+          <a href={url(`/projekti/#${p.id}`)} class="rail__item card card--hover">
+            <span class="chip">{p.area}</span>
+            <span class="icon-badge">
+              <Icon name={p.icon} />
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- PISARNA -->
+  <section class="section section--paper pisarna-teaser">
+    <div class="container pisarna-teaser__grid">
+      <div class="pisarna-teaser__photos reveal">
+        <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" loading="lazy" decoding="async" class="ph ph--a" />
+        <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" loading="lazy" decoding="async" class="ph ph--b" />
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Pisarna · Vetrinjska 30</p>
+        <h2>Prostor, kjer se ideje srečajo s kavo.</h2>
+        <p class="lead">
+          Coworking v centru Maribora: pridi se učit, delat na projektih ali samo na dobro kavo. Ob torkih predavanja, ob petkih koncerti
+          mladih glasbenikov.
+        </p>
+        <OpenStatus rules={pisarnaHours} />
+        <div class="hero__actions">
+          <a href={url('/pisarna/')} class="btn btn--ink">Spoznaj Pisarno <Icon name="ArrowRight" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOVICE -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Novice in objave</p>
+          <h2>Sveže iz kluba.</h2>
+        </div>
+        <a href={url('/novice/')} class="link-arrow">Vse novice <Icon name="ArrowRight" /></a>
+      </div>
+      <div class="grid grid-3">
+        {
+          news.slice(0, 3).map((n) => (
+            <a
+              href={isExternal(n.href) ? n.href : url(n.href)}
+              class="news card card--hover reveal"
+              target={isExternal(n.href) ? '_blank' : undefined}
+              rel={isExternal(n.href) ? 'noopener' : undefined}
+            >
+              <div class="news__top">
+                <span class="chip">{n.tag}</span>
+                <time datetime={n.date}>{fmt.date(n.date)}</time>
+              </div>
+              <h3>{n.title}</h3>
+              <p>{n.excerpt}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SODELUJ -->
+  <section class="section section--tight">
+    <div class="container grid grid-2">
+      <a href={url('/sodeluj/#aktivist')} class="cta-tile card card--hover reveal" style="--bg:var(--c-znanje)">
+        <Icon name="Megaphone" size={40} />
+        <h3>Postani aktivist</h3>
+        <p>Organiziraj dogodke, fotografiraj, snemaj, oblikuj ali piši. Pridobi izkušnje, reference in prijatelje za vse življenje.</p>
+        <span class="link-arrow">Pridruži se ekipi <Icon name="ArrowRight" /></span>
+      </a>
+      <a href={url('/sodeluj/#ideja')} class="cta-tile card card--hover reveal" style="--bg:var(--sun)">
+        <Icon name="Lightbulb" size={40} />
+        <h3>Imaš idejo za dogodek?</h3>
+        <p>Predavanje, koncert, izlet ali dobrodelna akcija – povej nam, kaj pogrešaš, in skupaj jo izpeljemo.</p>
+        <span class="link-arrow">Predlagaj idejo <Icon name="ArrowRight" /></span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px);
+    overflow: hidden;
+  }
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .hero__sticker {
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2.7rem, 6.6vw, 5.4rem);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .hero__ticks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .hero__ticks li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero__ticks :global(svg) {
+    color: var(--kms);
+  }
+
+  .hero__visual {
+    position: relative;
+    padding: 24px 12px 48px;
+  }
+  .hero__photo {
+    margin: 0;
+    border: var(--border);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    transform: rotate(2deg);
+    aspect-ratio: 4 / 3.4;
+    background: var(--ink);
+  }
+  .hero__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__float {
+    position: absolute;
+  }
+  .hero__float--next {
+    left: -8px;
+    bottom: 0;
+    max-width: 290px;
+    padding: 14px 18px;
+    transform: rotate(-3deg);
+    display: grid;
+    gap: 2px;
+  }
+  .hero__float--next a {
+    text-decoration: none;
+    font-family: var(--font-display);
+    line-height: 1.2;
+  }
+  .hero__float--next a:hover {
+    color: var(--kms);
+  }
+  .hero__float-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--kms);
+  }
+  .hero__float-meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .hero__float--heart {
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--kms);
+    color: #fff;
+    box-shadow: var(--shadow);
+    animation: beat 2.4s ease-in-out infinite;
+  }
+  .hero__float--heart :global(svg) {
+    fill: #fff;
+  }
+  .hero__float--tag {
+    left: -6px;
+    top: 44px;
+    padding: 8px 14px;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--sun);
+    font-family: var(--font-display);
+    font-weight: 800;
+    transform: rotate(-6deg);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  @keyframes beat {
+    0%,
+    100% {
+      transform: scale(1) rotate(-8deg);
+    }
+    15% {
+      transform: scale(1.12) rotate(-8deg);
+    }
+    30% {
+      transform: scale(1) rotate(-8deg);
+    }
+    45% {
+      transform: scale(1.08) rotate(-8deg);
+    }
+  }
+
+  .marquee {
+    background: var(--ink);
+    color: var(--cream);
+    border-block: var(--border);
+    overflow: hidden;
+    padding-block: 18px;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .marquee__item :global(svg) {
+    color: var(--kms);
+    fill: var(--kms);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .offer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .offer .icon-badge {
+    margin-bottom: 12px;
+  }
+  .offer p {
+    color: var(--ink-2);
+    flex: 1;
+  }
+  .offer__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-family: var(--font-display);
+  }
+  .offer:hover .offer__more {
+    color: var(--kms);
+  }
+
+  .stats {
+    padding-block: clamp(40px, 6vw, 64px);
+  }
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .stat {
+    display: grid;
+    gap: 4px;
+    padding-left: 18px;
+    border-left: 3px solid var(--kms);
+  }
+  .stat strong {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    line-height: 1;
+    color: var(--sun);
+  }
+  .stat span {
+    opacity: 0.85;
+  }
+  @media (max-width: 760px) {
+    .stats__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(280px, 320px);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 8px max(var(--gutter), calc((100vw - var(--max)) / 2)) 20px;
+    scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2));
+    scrollbar-width: thin;
+  }
+  .rail__item {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .rail__item .chip {
+    align-self: flex-start;
+  }
+  .rail__item p {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+    margin: 0;
+  }
+  .rail__item h3 {
+    margin: 6px 0 0;
+  }
+
+  .pisarna-teaser__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+  .pisarna-teaser__photos {
+    position: relative;
+    aspect-ratio: 1 / 0.9;
+  }
+  .ph {
+    position: absolute;
+    width: 78%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .ph--a {
+    top: 0;
+    left: 0;
+    transform: rotate(-3deg);
+  }
+  .ph--b {
+    right: 0;
+    bottom: 0;
+    transform: rotate(3deg);
+  }
+  .pisarna-teaser :global(.status) {
+    margin-top: 4px;
+  }
+
+  .news {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .news__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .news h3 {
+    font-size: 1.2rem;
+  }
+  .news p {
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    margin: 0;
+  }
+  .news:hover h3 {
+    color: var(--kms);
+  }
+
+  .cta-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg);
+    text-decoration: none;
+    padding: clamp(24px, 4vw, 40px);
+  }
+  .cta-tile h3 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin-top: 10px;
+  }
+  .cta-tile .link-arrow {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 920px) {
+    .hero__inner,
+    .pisarna-teaser__grid {
+      grid-template-columns: 1fr;
+    }
+    .hero__visual {
+      max-width: 560px;
+    }
+  }
+  @media (max-width: 480px) {
+    .hero__actions .btn {
+      width: 100%;
+    }
+    .hero__float--next {
+      max-width: 230px;
+    }
+    .hero__float--heart {
+      width: 60px;
+      height: 60px;
+    }
+  }
+</style>
+
+<script>
+  // Pokaži samo prihajajoče dogodke (skrij pretekle) in omeji število kartic.
+  document.querySelectorAll<HTMLElement>('[data-upcoming]').forEach((wrap) => {
+    const limit = Number(wrap.dataset.limit || 99);
+    const now = Date.now();
+    let shown = 0;
+    let first: HTMLElement | null = null;
+    wrap.querySelectorAll<HTMLElement>('[data-start]').forEach((el) => {
+      const upcoming = new Date(el.dataset.start!).getTime() > now;
+      const show = upcoming && shown < limit;
+      el.hidden = !show;
+      if (show) {
+        shown++;
+        first ??= el;
+      }
+    });
+    // Posodobi plavajočo kartico "Naslednji dogodek" v heroju.
+    const next = first?.querySelector('article');
+    const card = document.querySelector('[data-next-event]');
+    if (card && next) {
+      const link = next.querySelector('a');
+      card.querySelector('[data-next-title]')!.textContent = link?.textContent ?? '';
+      card.querySelector<HTMLAnchorElement>('[data-next-link]')!.href = link?.getAttribute('href') ?? '#';
+      const meta = next.querySelectorAll('.ev__meta li');
+      card.querySelector('[data-next-meta]')!.textContent = `${meta[0]?.textContent?.replace('Datum:', '').trim()} · ${meta[1]?.textContent?.split('–')[0].trim()}`;
+    }
+  });
+</script>

@@ -1,0 +1,271 @@
+---
+// Hitro iskanje (Ctrl+K / ⌘K) – pomežik natečaju CTRL+CREATE.
+import Icon from './Icon.astro';
+import { nav, JOIN_URL } from '../data/site';
+import { events } from '../data/events';
+import { projects } from '../data/content';
+import { url, fmt } from '../lib/utils';
+
+const items = [
+  { group: 'Hitro', label: 'Včlani se v KMŠ', hint: 'Spletna prijavnica', href: JOIN_URL, external: true },
+  { group: 'Hitro', label: 'Prijava na newsletter', hint: 'Na dnu vsake strani', href: '#newsletter' },
+  { group: 'Hitro', label: 'Predlagaj idejo', hint: 'Sodeluj', href: url('/sodeluj/#ideja') },
+  { group: 'Strani', label: 'Domov', hint: '', href: url('/') },
+  ...nav.map((n) => ({ group: 'Strani', label: n.label, hint: '', href: url(n.href) })),
+  ...events.map((e) => ({ group: 'Dogodki', label: e.title, hint: fmt.date(e.start), href: url(`/dogodki/#${e.id}`) })),
+  ...projects.map((p) => ({ group: 'Projekti', label: p.title, hint: p.area, href: url(`/projekti/#${p.id}`) })),
+];
+---
+
+<dialog class="cmdk" data-cmdk aria-label="Iskanje po strani">
+  <div class="cmdk__box">
+    <div class="cmdk__search">
+      <Icon name="Search" size={20} />
+      <input
+        type="search"
+        placeholder="Kaj iščeš? Dogodek, projekt, stran …"
+        aria-label="Iskanje"
+        autocomplete="off"
+        data-cmdk-input
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-list"
+      />
+      <button type="button" class="cmdk__esc" data-cmdk-close aria-label="Zapri iskanje">Esc</button>
+    </div>
+    <ul class="cmdk__list" id="cmdk-list" role="listbox" data-cmdk-list></ul>
+    <p class="cmdk__empty" data-cmdk-empty hidden>Ni zadetkov. Poskusi z drugo besedo – ali nam <a href={url('/sodeluj/#ideja')}>predlagaj idejo</a>!</p>
+    <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> premik</span><span><kbd>Enter</kbd> odpri</span><span><kbd>Esc</kbd> zapri</span></div>
+  </div>
+  <script type="application/json" data-cmdk-data set:html={JSON.stringify(items)} />
+</dialog>
+
+<style is:global>
+  /* Global, ker elemente seznama ustvari JavaScript (scoped slogi jih ne bi zajeli). */
+  .cmdk {
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(560px, calc(100dvh - 80px));
+    margin: 10vh auto auto;
+    padding: 0;
+    border: var(--border);
+    border-radius: 22px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .cmdk::backdrop {
+    background: rgba(23, 18, 15, 0.55);
+    backdrop-filter: blur(3px);
+  }
+  .cmdk__box {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+  .cmdk__search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: var(--border);
+  }
+  .cmdk__search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: 1.1rem;
+    background: transparent;
+    color: var(--ink);
+  }
+  .cmdk__esc {
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--cream);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .cmdk__list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+  }
+  .cmdk__group {
+    padding: 10px 12px 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cmdk__item a {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .cmdk__item small {
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .cmdk__item[aria-selected='true'] a {
+    background: var(--sun);
+  }
+  .cmdk__empty {
+    padding: 24px;
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+  }
+  .cmdk__foot {
+    display: flex;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid #eadfce;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .cmdk kbd {
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    margin-right: 3px;
+    border-radius: 5px;
+    border: 1px solid #d8ccbb;
+    background: var(--cream);
+  }
+  @media (max-width: 560px) {
+    .cmdk {
+      margin-top: 16px;
+    }
+    .cmdk__foot {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Item = { group: string; label: string; hint: string; href: string; external?: boolean };
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-cmdk]')!;
+  const input = dlg.querySelector<HTMLInputElement>('[data-cmdk-input]')!;
+  const list = dlg.querySelector<HTMLUListElement>('[data-cmdk-list]')!;
+  const empty = dlg.querySelector<HTMLElement>('[data-cmdk-empty]')!;
+  const items: Item[] = JSON.parse(dlg.querySelector('[data-cmdk-data]')!.textContent || '[]');
+
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '');
+
+  let results: Item[] = [];
+  let active = 0;
+
+  function render() {
+    const q = norm(input.value.trim());
+    results = q ? items.filter((i) => norm(`${i.label} ${i.hint} ${i.group}`).includes(q)) : items.filter((i) => i.group !== 'Dogodki' && i.group !== 'Projekti');
+    active = Math.min(active, Math.max(results.length - 1, 0));
+    list.innerHTML = '';
+    let lastGroup = '';
+    results.forEach((item, idx) => {
+      if (item.group !== lastGroup) {
+        lastGroup = item.group;
+        const g = document.createElement('li');
+        g.className = 'cmdk__group';
+        g.setAttribute('role', 'presentation');
+        g.textContent = item.group;
+        list.append(g);
+      }
+      const li = document.createElement('li');
+      li.className = 'cmdk__item';
+      li.id = `cmdk-opt-${idx}`;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(idx === active));
+      const a = document.createElement('a');
+      a.href = item.href;
+      if (item.external) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      a.tabIndex = -1;
+      a.innerHTML = `<span></span><small></small>`;
+      a.querySelector('span')!.textContent = item.label;
+      a.querySelector('small')!.textContent = item.hint;
+      a.addEventListener('click', close);
+      a.addEventListener('mousemove', () => {
+        if (active !== idx) {
+          active = idx;
+          highlight();
+        }
+      });
+      li.append(a);
+      list.append(li);
+    });
+    empty.hidden = results.length > 0;
+    input.setAttribute('aria-activedescendant', results.length ? `cmdk-opt-${active}` : '');
+  }
+
+  function highlight() {
+    list.querySelectorAll('.cmdk__item').forEach((li) => li.setAttribute('aria-selected', String(li.id === `cmdk-opt-${active}`)));
+    input.setAttribute('aria-activedescendant', `cmdk-opt-${active}`);
+    list.querySelector(`#cmdk-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function open() {
+    if (dlg.open) return;
+    input.value = '';
+    active = 0;
+    render();
+    dlg.showModal();
+    input.focus();
+  }
+
+  function close() {
+    if (dlg.open) dlg.close();
+  }
+
+  document.querySelectorAll('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
+  dlg.querySelector('[data-cmdk-close]')!.addEventListener('click', close);
+  dlg.addEventListener('click', (e) => e.target === dlg && close());
+  input.addEventListener('input', () => {
+    active = 0;
+    render();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      active = (active + 1) % Math.max(results.length, 1);
+      highlight();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = (active - 1 + results.length) % Math.max(results.length, 1);
+      highlight();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      list.querySelector<HTMLAnchorElement>(`#cmdk-opt-${active} a`)?.click();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      dlg.open ? close() : open();
+    } else if (e.key === '/' && !dlg.open && !(e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      open();
+    }
+  });
+</script>

@@ -1,0 +1,143 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<section class="newsletter section--red" id="newsletter" aria-labelledby="nl-title">
+  <div class="container newsletter__inner">
+    <div class="newsletter__copy">
+      <p class="eyebrow">Newsletter</p>
+      <h2 id="nl-title">Nič več zamujenih&nbsp;žurov.</h2>
+      <p class="lead">
+        Enkrat na teden v tvoj nabiralnik: novi dogodki, ugodnosti za člane in priložnosti, ki jih ne objavimo nikjer drugje.
+      </p>
+      <ul class="newsletter__perks">
+        <li><Icon name="Check" size={18} /> Največ 1 mail na teden</li>
+        <li><Icon name="Check" size={18} /> Odjava z enim klikom</li>
+      </ul>
+    </div>
+
+    <form class="newsletter__form card" data-newsletter action={site.newsletterAction || undefined} method="post" novalidate>
+      <div class="field">
+        <label for="nl-email">E-poštni naslov <span aria-hidden="true">*</span></label>
+        <input class="input" id="nl-email" name="EMAIL" type="email" autocomplete="email" placeholder="ime@primer.si" required />
+      </div>
+      <div class="field">
+        <label for="nl-name">Ime</label>
+        <input class="input" id="nl-name" name="FNAME" type="text" autocomplete="given-name" placeholder="Kako ti je ime?" />
+      </div>
+      <label class="check">
+        <input type="checkbox" name="consent" required />
+        <span>
+          Soglašam, da KMŠ moje podatke hrani in uporablja za pošiljanje novic v skladu s Splošno uredbo o varstvu podatkov (GDPR).
+        </span>
+      </label>
+      <button class="btn btn--ink btn--lg" type="submit">
+        <Icon name="Send" size={20} /> Prijavi me
+      </button>
+      <p class="form-msg form-msg--ok" role="status" data-ok>
+        <Icon name="PartyPopper" /> <span>Juhu! Prijava uspela – prvi newsletter prispe kmalu.</span>
+      </p>
+      <p class="form-msg form-msg--err" role="alert" data-err>
+        <Icon name="CircleAlert" /> <span data-err-text></span>
+      </p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .newsletter {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(56px, 8vw, 96px);
+    border-top: var(--border);
+  }
+  .newsletter::before {
+    content: '';
+    position: absolute;
+    right: -120px;
+    top: -140px;
+    width: 460px;
+    height: 460px;
+    background: rgba(255, 255, 255, 0.08);
+    -webkit-mask: var(--heart) center / contain no-repeat;
+    mask: var(--heart) center / contain no-repeat;
+    transform: rotate(14deg);
+  }
+  .newsletter__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+  .newsletter h2 {
+    color: #fff;
+  }
+  .newsletter__perks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-weight: 600;
+  }
+  .newsletter__perks li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .newsletter__form {
+    display: grid;
+    gap: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  @media (max-width: 860px) {
+    .newsletter__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { validateEmail } from '../scripts/forms';
+
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach((form) => {
+    const ok = form.querySelector<HTMLElement>('[data-ok]')!;
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const errText = form.querySelector<HTMLElement>('[data-err-text]')!;
+
+    form.addEventListener('submit', (e) => {
+      const email = form.querySelector<HTMLInputElement>('input[type=email]')!;
+      const consent = form.querySelector<HTMLInputElement>('input[name=consent]')!;
+      ok.classList.remove('is-visible');
+      err.classList.remove('is-visible');
+      email.removeAttribute('aria-invalid');
+
+      let message = '';
+      if (!validateEmail(email.value)) {
+        message = 'Vpiši veljaven e-poštni naslov.';
+        email.setAttribute('aria-invalid', 'true');
+        email.focus();
+      } else if (!consent.checked) {
+        message = 'Za prijavo potrebujemo tvoje soglasje.';
+        consent.focus();
+      }
+
+      if (message) {
+        e.preventDefault();
+        errText.textContent = message;
+        err.classList.add('is-visible');
+        return;
+      }
+
+      // Brez nastavljenega action URL-ja (glej src/data/site.ts) deluje obrazec v demo načinu.
+      if (!form.getAttribute('action')) {
+        e.preventDefault();
+        form.reset();
+        ok.classList.add('is-visible');
+      }
+    });
+  });
+</script>

@@ -1,0 +1,157 @@
+---
+import Icon from './Icon.astro';
+import { JOIN_URL } from '../data/site';
+import { url } from '../lib/utils';
+
+interface Props {
+  title?: string;
+  compact?: boolean;
+}
+const { title = 'Postani del pune ftrgane družine.', compact = false } = Astro.props;
+const steps = [
+  { n: '1', t: 'Izpolni prijavnico', d: 'Spletni obrazec vzame le nekaj minut.' },
+  { n: '2', t: 'Priloži potrdilo o vpisu', d: 'S fakultete ali srednje šole.' },
+  { n: '3', t: 'Uživaj ugodnosti', d: 'Dogodki, popusti, Pisarna in nova poznanstva.' },
+];
+---
+
+<section class:list={['join', { 'join--compact': compact }]} data-join-cta aria-labelledby="join-title">
+  <div class="container">
+    <div class="join__card">
+      <div class="join__copy">
+        <span class="sticker">Za študente in dijake</span>
+        <h2 id="join-title">{title}</h2>
+        <p>Imaš stalno prebivališče v UE Maribor ali Pesnica in potrdilo o vpisu? Potem te čakamo.</p>
+        <div class="join__actions">
+          <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
+            <Icon name="Heart" /> Včlani se zdaj <Icon name="ArrowUpRight" />
+          </a>
+          <a href={url('/clanstvo/')} class="link-arrow">Ugodnosti in pogoji <Icon name="ArrowRight" /></a>
+        </div>
+      </div>
+      {
+        !compact && (
+          <ol class="join__steps">
+            {steps.map((s) => (
+              <li>
+                <span class="join__n">{s.n}</span>
+                <div>
+                  <strong>{s.t}</strong>
+                  <span>{s.d}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .join {
+    padding-block: clamp(40px, 6vw, 80px);
+  }
+  .join__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(28px, 5vw, 64px);
+    border: var(--border);
+    border-radius: 28px;
+    background: var(--kms);
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .join--compact .join__card {
+    grid-template-columns: 1fr;
+  }
+  .join__card::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    bottom: -90px;
+    width: 320px;
+    height: 320px;
+    background: rgba(255, 255, 255, 0.09);
+    -webkit-mask: var(--heart) center / contain no-repeat;
+    mask: var(--heart) center / contain no-repeat;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .join h2 {
+    color: #fff;
+    margin-top: 18px;
+  }
+  .join__copy p {
+    font-size: 1.15rem;
+    opacity: 0.92;
+    max-width: 46ch;
+  }
+  .join__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 24px;
+  }
+  .join .link-arrow {
+    color: #fff;
+  }
+  .join__steps {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .join__steps li {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 18px;
+    border: var(--border);
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .join__steps li:nth-child(2) {
+    margin-left: clamp(0px, 3vw, 28px);
+  }
+  .join__steps li:nth-child(3) {
+    margin-left: clamp(0px, 6vw, 56px);
+  }
+  .join__steps strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .join__steps span {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .join__n {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: var(--border);
+    background: var(--sun);
+    color: var(--ink) !important;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.2rem !important;
+  }
+  @media (max-width: 860px) {
+    .join__card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

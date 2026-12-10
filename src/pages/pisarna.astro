@@ -1,0 +1,238 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import { site, photos, pisarnaHours } from '../data/site';
+import { url } from '../lib/utils';
+
+const week = [
+  { d: 'Pon', t: 'Coworking', i: 'Laptop' },
+  { d: 'Tor', t: 'Torkovo predavanje', i: 'Presentation', hot: true },
+  { d: 'Sre', t: 'Coworking', i: 'Laptop' },
+  { d: 'Čet', t: 'Coworking', i: 'Laptop' },
+  { d: 'Pet', t: 'Petkov koncert', i: 'Guitar', hot: true },
+];
+const features = [
+  { i: 'Laptop', t: 'Coworking v centru', d: 'Mize, Wi-Fi in mir za učenje ali delo na projektih – v središču Maribora.' },
+  { i: 'Coffee', t: 'Specialty kava', d: 'Dobra kava, med drugim iz Gvatemale, Nikaragve in Kolumbije.' },
+  { i: 'Mic', t: 'Oder za mlade', d: 'Petkovi koncerti, stand-up in open mic večeri za mlade ustvarjalce.' },
+  { i: 'Users', t: 'Prostor za povezovanje', d: 'Spoznaj ljudi z drugih faksov, poišči soustvarjalce ali samo poklepetaj.' },
+];
+---
+
+<Base title="Pisarna" description="Pisarna na Vetrinjski 30: coworking, kavarna in prizorišče torkovih predavanj ter petkovih koncertov Kluba mariborskih študentov.">
+  <PageHero
+    eyebrow="Pisarna · od leta 2017"
+    title="Tvoja <span class='highlight'>druga dnevna</span> soba."
+    lead="Pisarna je prostor, kjer vsak najde svoj kotiček za delo, spodbuja povezovanje ter gosti torkova predavanja in petkove koncerte mladih glasbenikov."
+  >
+    <OpenStatus rules={pisarnaHours} />
+    <figure class="hero-ph" slot="aside">
+      <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" decoding="async" />
+    </figure>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="grid grid-4">
+        {
+          features.map((f) => (
+            <div class="feat reveal">
+              <span class="icon-badge">
+                <Icon name={f.i} />
+              </span>
+              <h3>{f.t}</h3>
+              <p>{f.d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Tedenski ritem</p>
+          <h2>Kaj se dogaja ta teden?</h2>
+        </div>
+        <a href={url('/dogodki/')} class="link-arrow">Celoten napovednik <Icon name="ArrowRight" /></a>
+      </div>
+      <ol class="week reveal">
+        {
+          week.map((w) => (
+            <li class:list={['day', { 'day--hot': w.hot }]}>
+              <span class="day__d">{w.d}</span>
+              <Icon name={w.i} size={28} />
+              <span class="day__t">{w.t}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container visit">
+      <figure class="visit__ph reveal">
+        <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" loading="lazy" decoding="async" />
+      </figure>
+      <div class="visit__info card reveal">
+        <h2>Obišči nas</h2>
+        <p class="addr"><Icon name="MapPin" /> {site.address.street}, {site.address.city}</p>
+        <h3>Odpiralni čas</h3>
+        <dl class="hours">
+          {
+            pisarnaHours.map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd>{h.slots.length ? h.slots.map((s) => s.join('–')).join(' in ') : 'zaprto'}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="note">Ob dogodkih se odpiralni čas lahko podaljša. Aktualne informacije objavljamo na Instagramu.</p>
+        <div class="visit__actions">
+          <a href={site.mapUrl} target="_blank" rel="noopener" class="btn btn--primary"><Icon name="Navigation" /> Pot do Pisarne</a>
+          <a href={site.socials[0].href} target="_blank" rel="noopener" class="btn"><Icon name="Instagram" /> Instagram</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-ph {
+    margin: 0;
+    border: var(--border);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    transform: rotate(-2deg);
+  }
+  .hero-ph img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 100%;
+  }
+  .feat .icon-badge {
+    margin-bottom: 14px;
+  }
+  .feat p {
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .week {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .day {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    padding: 20px;
+    min-height: 180px;
+    border: var(--border);
+    border-radius: 18px;
+    background: var(--paper);
+  }
+  .day--hot {
+    background: var(--kms);
+    color: #fff;
+    box-shadow: var(--shadow);
+    transform: rotate(-1.5deg);
+  }
+  .day--hot:nth-child(5) {
+    background: var(--sun);
+    color: var(--ink);
+    transform: rotate(1.5deg);
+  }
+  .day__d {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .day__t {
+    font-weight: 700;
+    align-self: end;
+  }
+  @media (max-width: 800px) {
+    .week {
+      grid-template-columns: 1fr;
+    }
+    .day {
+      min-height: 0;
+      grid-template-columns: 70px auto 1fr;
+      align-items: center;
+    }
+    .day__t {
+      align-self: center;
+    }
+  }
+
+  .visit {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(24px, 4vw, 48px);
+    align-items: center;
+  }
+  .visit__ph {
+    margin: 0;
+  }
+  .visit__ph img {
+    border: var(--border);
+    border-radius: 24px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+  }
+  .addr {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 700;
+  }
+  .visit__info h3 {
+    font-size: 1.1rem;
+    margin-top: 20px;
+  }
+  .hours {
+    margin: 0;
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #d8ccbb;
+  }
+  .hours dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+  .note {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .visit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media (max-width: 860px) {
+    .visit {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

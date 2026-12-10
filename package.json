@@ -1,0 +1,18 @@
+{
+  "name": "kms-ctrl-create",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototip prenovljene spletne strani Kluba mariborskih študentov (natečaj CTRL+CREATE)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "astro": "^5.18.2",
+    "lucide-static": "^1.89.0"
+  }
+}

@@ -1,0 +1,72 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  tone?: 'cream' | 'red' | 'ink';
+}
+const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
+---
+
+<section class:list={['page-hero', `page-hero--${tone}`, { 'section--red': tone === 'red', 'section--ink': tone === 'ink' }]}>
+  <div class="container page-hero__inner">
+    <div class="page-hero__copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 set:html={title} />
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+    <div class="page-hero__aside">
+      <slot name="aside" />
+    </div>
+  </div>
+  <svg class="page-hero__squiggle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 20 Q 50 0 100 20 T 200 20 T 300 20 T 400 20 T 500 20 T 600 20 T 700 20 T 800 20 T 900 20 T 1000 20 T 1100 20 T 1200 20" fill="none" stroke="currentColor" stroke-width="3"></path>
+  </svg>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-block: clamp(48px, 8vw, 96px) clamp(56px, 8vw, 100px);
+    overflow: hidden;
+  }
+  .page-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .page-hero__aside:empty {
+    display: none;
+  }
+  .page-hero__inner:has(.page-hero__aside:empty) {
+    grid-template-columns: 1fr;
+  }
+  .page-hero h1 {
+    max-width: 16ch;
+  }
+  .page-hero__squiggle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    width: 100%;
+    height: 24px;
+    color: var(--kms);
+    opacity: 0.5;
+  }
+  .page-hero--red .page-hero__squiggle,
+  .page-hero--ink .page-hero__squiggle {
+    color: var(--sun);
+  }
+  .page-hero--red h1,
+  .page-hero--ink h1 {
+    color: #fff;
+  }
+  @media (max-width: 860px) {
+    .page-hero__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

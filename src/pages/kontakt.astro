@@ -1,0 +1,291 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import { site, officeHours } from '../data/site';
+---
+
+<Base title="Kontakt" description="Kontaktni podatki, uradne ure in lokacija Kluba mariborskih študentov na Vetrinjski ulici 30 v Mariboru.">
+  <PageHero eyebrow="Kontakt" title="Oglasi se. <span class='highlight'>Radi</span> pomagamo." lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali se oglasi v Pisarni.">
+    <OpenStatus rules={officeHours} />
+  </PageHero>
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="container contact-grid">
+      <a href={`mailto:${site.email}`} class="cbox card card--hover">
+        <span class="icon-badge"><Icon name="Mail" /></span>
+        <span class="cbox__label">E-pošta</span>
+        <strong>{site.email}</strong>
+      </a>
+      <a href={site.phone.href} class="cbox card card--hover">
+        <span class="icon-badge" style="background:var(--c-znanje)"><Icon name="Phone" /></span>
+        <span class="cbox__label">Telefon</span>
+        <strong>{site.phone.display}</strong>
+        <span class="cbox__sub">{site.phone.person}</span>
+      </a>
+      <a href={site.mapUrl} target="_blank" rel="noopener" class="cbox card card--hover">
+        <span class="icon-badge" style="background:var(--c-kultura)"><Icon name="MapPin" /></span>
+        <span class="cbox__label">Naslov</span>
+        <strong>{site.address.street}</strong>
+        <span class="cbox__sub">{site.address.city}</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container two">
+      <div class="card hours-card">
+        <h2>Uradne ure</h2>
+        <dl class="hours">
+          {
+            officeHours.map((h) => (
+              <div data-days={h.days.join(',')}>
+                <dt>{h.label}</dt>
+                <dd>{h.slots.length ? h.slots.map((s) => s.join(' – ')).join(', ') : 'zaprto'}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <h3>Sledi nam</h3>
+        <div class="socials">
+          {
+            site.socials.map((s) => (
+              <a href={s.href} target="_blank" rel="noopener" class="social-row">
+                <Icon name={s.icon} size={26} />
+                <span>
+                  <strong>{s.name}</strong>
+                  <small>{s.handle}</small>
+                </span>
+                <Icon name="ArrowUpRight" size={18} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <div class="map card">
+        <iframe
+          title="Zemljevid: Klub mariborskih študentov, Vetrinjska ulica 30, Maribor"
+          src={site.mapEmbed}
+          loading="lazy"
+></iframe>
+        <a href={site.mapUrl} target="_blank" rel="noopener" class="map__link"><Icon name="Navigation" size={18} /> Odpri večji zemljevid</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VPRAŠANJE / SVETOVALNICA -->
+  <section class="section section--paper" id="vprasanje">
+    <div class="container two two--form">
+      <div>
+        <p class="eyebrow">Študentska svetovalnica</p>
+        <h2>Imaš vprašanje o faksu?</h2>
+        <p class="lead">
+          Prepis, ponavljanje letnika, pavziranje, prehod v višji letnik z manjkajočimi KT, podaljšanje statusa, absolventski staž, plačevanje
+          izpitov … Skrbniki Študentske svetovalnice ti odgovorijo razumljivo in hitro – ali te napotijo na pravo institucijo.
+        </p>
+        <ul class="topics">
+          {['Status študenta', 'Prepisi in vpis', 'Izpiti in KT', 'Absolventski staž', 'Pravice študentov', 'Članstvo v KMŠ'].map((t) => <li class="chip">{t}</li>)}
+        </ul>
+      </div>
+      <form class="card qform" data-contact-form novalidate>
+        <div class="field">
+          <label for="c-name">Ime *</label>
+          <input class="input" id="c-name" name="name" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="c-email">E-pošta *</label>
+          <input class="input" id="c-email" name="email" type="email" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="c-topic">Tema</label>
+          <select class="select" id="c-topic" name="topic">
+            <option>Vprašanje za Študentsko svetovalnico</option>
+            <option>Članstvo</option>
+            <option>Dogodki</option>
+            <option>Sodelovanje / partnerstvo</option>
+            <option>Drugo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-msg">Sporočilo *</label>
+          <textarea class="textarea" id="c-msg" name="msg" required></textarea>
+        </div>
+        <button class="btn btn--primary btn--lg" type="submit"><Icon name="Send" /> Pošlji sporočilo</button>
+        <p class="form-msg form-msg--ok" role="status" data-ok><Icon name="Check" /> <span>Odpiramo tvoj e-poštni program s pripravljenim sporočilom. Hvala!</span></p>
+        <p class="form-msg form-msg--err" role="alert" data-err><Icon name="CircleAlert" /> <span data-err-text></span></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .cbox {
+    display: grid;
+    gap: 4px;
+    text-decoration: none;
+  }
+  .cbox .icon-badge {
+    margin-bottom: 14px;
+  }
+  .cbox__label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cbox strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    overflow-wrap: anywhere;
+  }
+  .cbox__sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .cbox:hover strong {
+    color: var(--kms);
+  }
+  @media (max-width: 860px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: clamp(20px, 3vw, 32px);
+    align-items: stretch;
+  }
+  .two--form {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .two,
+    .two--form {
+      grid-template-columns: 1fr;
+    }
+  }
+  .hours-card h2 {
+    font-size: 1.8rem;
+  }
+  .hours-card h3 {
+    font-size: 1.1rem;
+    margin-top: 28px;
+  }
+  .hours {
+    margin: 0;
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .hours div.is-today {
+    background: var(--sun);
+    font-weight: 700;
+  }
+  .hours dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .socials {
+    display: grid;
+    gap: 10px;
+  }
+  .social-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 14px;
+    border: var(--border);
+    border-radius: 14px;
+    text-decoration: none;
+  }
+  .social-row:hover {
+    background: var(--cream);
+  }
+  .social-row small {
+    display: block;
+    color: var(--muted);
+  }
+  .map {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    min-height: 360px;
+  }
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border: 0;
+  }
+  .map__link {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--paper);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .topics {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qform {
+    display: grid;
+    gap: 16px;
+  }
+</style>
+
+<script>
+  import { validateForm, openMail } from '../scripts/forms';
+
+  // Označi današnji dan v uradnih urah.
+  const today = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Ljubljana', weekday: 'short' })
+      .format(new Date())
+      .replace(/Sun|Mon|Tue|Wed|Thu|Fri|Sat/, (d) => String(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d))),
+  );
+  document.querySelectorAll<HTMLElement>('.hours [data-days]').forEach((row) => {
+    if (row.dataset.days!.split(',').map(Number).includes(today)) row.classList.add('is-today');
+  });
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  const ok = form.querySelector<HTMLElement>('[data-ok]')!;
+  const err = form.querySelector<HTMLElement>('[data-err]')!;
+  const errText = form.querySelector<HTMLElement>('[data-err-text]')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ok.classList.remove('is-visible');
+    if (!validateForm(form, err, errText)) return;
+    const d = new FormData(form);
+    ok.classList.add('is-visible');
+    openMail('info@klub-kms.si', `${d.get('topic')} – ${d.get('name')}`, `${d.get('msg')}\n\n—\n${d.get('name')}\n${d.get('email')}`);
+  });
+</script>

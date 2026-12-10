@@ -1,0 +1,363 @@
+---
+import Icon from './Icon.astro';
+import { nav, site, JOIN_URL } from '../data/site';
+import { url } from '../lib/utils';
+
+const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const isActive = (href: string) => current === href || current.startsWith(href);
+---
+
+<div class="announce">
+  <div class="container announce__inner">
+    <span class="announce__dot" aria-hidden="true"></span>
+    <span><strong>Volitve v organe KMŠ</strong> – razpis za december 2026 je objavljen.</span>
+    <a href={url('/novice/')} class="announce__link">Preberi <Icon name="ArrowRight" size={16} /></a>
+  </div>
+</div>
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a href={url('/')} class="brand" aria-label="KMŠ – Klub mariborskih študentov, domača stran">
+      <img src={site.logo} alt="" width="96" height="64" class="brand__logo" decoding="async" />
+      <span class="brand__text">Klub mariborskih<br />študentov</span>
+    </a>
+
+    <nav class="nav" aria-label="Glavna navigacija">
+      <ul class="nav__list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={url(item.href)} class:list={['nav__link', { 'is-active': isActive(item.href) }]} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <button type="button" class="search-btn" data-cmdk-open aria-label="Odpri iskanje (Ctrl+K)">
+        <Icon name="Search" size={18} />
+        <span class="search-btn__label">Išči</span>
+        <kbd class="search-btn__kbd">Ctrl K</kbd>
+      </button>
+      <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--sm header__join">
+        <Icon name="Heart" size={18} /> Včlani se
+      </a>
+      <button type="button" class="burger" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="sr-only">Odpri meni</span>
+        <span class="burger__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+    <nav class="container" aria-label="Mobilna navigacija">
+      <ul class="mobile-menu__list">
+        <li><a href={url('/')} class:list={{ 'is-active': current === '/' }}>Domov</a></li>
+        {
+          nav.map((item, i) => (
+            <li style={`--i:${i + 1}`}>
+              <a href={url(item.href)} class:list={{ 'is-active': isActive(item.href) }}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--lg mobile-menu__join">
+        <Icon name="Heart" size={20} /> Včlani se v KMŠ
+      </a>
+      <p class="mobile-menu__meta">
+        <a href={`mailto:${site.email}`}>{site.email}</a> · {site.address.street}
+      </p>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .announce {
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.875rem;
+  }
+  .announce__inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding-block: 6px;
+  }
+  .announce__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sun);
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+  .announce__link {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--sun);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+  /* Zamegljeno ozadje je na psevdo-elementu, da backdrop-filter ne ustvari
+     novega "containing block" za fiksno pozicioniran mobilni meni. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--cream) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .header.is-scrolled {
+    border-bottom-color: var(--ink);
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .brand__logo {
+    width: 88px;
+    height: auto;
+    transition: transform 0.2s ease;
+  }
+  .brand:hover .brand__logo {
+    transform: rotate(-4deg) scale(1.04);
+  }
+  .brand__text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.82rem;
+    line-height: 1.15;
+    color: var(--ink-2);
+  }
+
+  .nav {
+    margin-inline: auto;
+  }
+  .nav__list {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__link {
+    display: block;
+    white-space: nowrap;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .nav__link:hover {
+    background: var(--cream-2);
+  }
+  .nav__link.is-active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 10px 0 14px;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .search-btn:hover {
+    background: var(--cream-2);
+  }
+  .search-btn__kbd {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--cream-2);
+    border: 1px solid #d8ccbb;
+  }
+
+  .burger {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border: var(--border);
+    border-radius: 14px;
+    background: var(--paper);
+    cursor: pointer;
+    place-items: center;
+  }
+  .burger__bars {
+    display: grid;
+    gap: 4px;
+    width: 20px;
+  }
+  .burger__bars span {
+    height: 2.5px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition:
+      transform 0.25s ease,
+      opacity 0.2s ease;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(2) {
+    opacity: 0;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: var(--menu-top, var(--header-h)) 0 0;
+    background: var(--cream);
+    border-top: var(--border);
+    overflow-y: auto;
+    padding-block: 24px 40px;
+    z-index: 49;
+  }
+  .mobile-menu__list {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+  }
+  .mobile-menu__list a {
+    display: block;
+    padding: 10px 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    border-bottom: 1.5px dashed #d8ccbb;
+  }
+  .mobile-menu__list a.is-active {
+    color: var(--kms);
+  }
+  .mobile-menu__join {
+    width: 100%;
+  }
+  .mobile-menu__meta {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 1340px) {
+    .brand__text,
+    .search-btn__label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .nav,
+    .search-btn__kbd {
+      display: none;
+    }
+    .burger {
+      display: grid;
+    }
+    .search-btn {
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 14px;
+    }
+    .header__actions {
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .header__join {
+      display: none;
+    }
+    .announce__inner > span:nth-child(2) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  function setMenu(open: boolean) {
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('.sr-only')!.textContent = open ? 'Zapri meni' : 'Odpri meni';
+    if (open && header) menu.style.setProperty('--menu-top', `${header.getBoundingClientRect().bottom}px`);
+    menu.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1201px)').addEventListener('change', (e) => e.matches && setMenu(false));
+</script>

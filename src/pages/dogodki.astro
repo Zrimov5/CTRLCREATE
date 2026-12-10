@@ -1,0 +1,505 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EventCard from '../components/EventCard.astro';
+import Icon from '../components/Icon.astro';
+import { events, categories, highlights } from '../data/events';
+import { fmt, url } from '../lib/utils';
+import { photos } from '../data/site';
+
+const sorted = [...events].sort((a, b) => a.start.localeCompare(b.start));
+const monthFmt = new Intl.DateTimeFormat('sl-SI', { month: 'long', year: 'numeric' });
+const groups = new Map<string, typeof sorted>();
+for (const e of sorted) {
+  const key = monthFmt.format(new Date(e.start));
+  groups.set(key, [...(groups.get(key) ?? []), e]);
+}
+const usedCats = [...new Set(events.map((e) => e.category))];
+const eventData = sorted.map((e) => ({
+  ...e,
+  categoryLabel: categories[e.category].label,
+  color: categories[e.category].color,
+  dateLabel: `${fmt.weekday(e.start).replace(/^./, (c) => c.toUpperCase())}, ${fmt.date(e.start)}`,
+  timeLabel: `${fmt.time(e.start)} – ${fmt.time(e.end)}`,
+}));
+---
+
+<Base title="Dogodki" description="Napovednik dogodkov Kluba mariborskih študentov: koncerti, predavanja, izleti in dobrodelne akcije.">
+  <PageHero
+    eyebrow="Dogodki"
+    title="Vsak teden <span class='highlight'>nekaj</span> za tebe."
+    lead="Koncerti v Pisarni, predavanja, izleti in prostovoljske akcije. Izberi, kar te zanima, in si dogodek z enim klikom dodaj v koledar."
+  />
+
+  <section class="section section--tight events-section">
+    <div class="container">
+      <div class="filters card" role="search">
+        <div class="filters__search">
+          <Icon name="Search" size={20} />
+          <label for="ev-q" class="sr-only">Išči med dogodki</label>
+          <input id="ev-q" type="search" placeholder="Išči dogodek …" data-ev-search />
+        </div>
+        <div class="filters__chips" role="group" aria-label="Filtriraj po kategoriji">
+          <button type="button" class="fchip" aria-pressed="true" data-cat="all">Vse</button>
+          {
+            usedCats.map((c) => (
+              <button type="button" class="fchip" aria-pressed="false" data-cat={c} style={`--cat:${categories[c].color}`}>
+                {categories[c].label}
+              </button>
+            ))
+          }
+        </div>
+        <label class="check filters__members">
+          <input type="checkbox" data-ev-members />
+          <span>Samo ugodnosti za člane</span>
+        </label>
+      </div>
+
+      <p class="results" aria-live="polite" data-ev-count></p>
+
+      <div data-ev-list>
+        {
+          [...groups.entries()].map(([month, list]) => (
+            <div class="month" data-month>
+              <h2 class="month__title">{month}</h2>
+              <div class="grid grid-2">
+                {list.map((e) => (
+                  <div data-ev-wrap data-cat={e.category} data-members={e.membersOnly ? '1' : '0'} data-end={e.end} data-text={`${e.title} ${e.excerpt} ${e.location}`.toLowerCase()}>
+                    <EventCard event={e} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="empty card" data-ev-empty hidden>
+        <Icon name="CalendarX" size={40} />
+        <h3>Ni dogodkov, ki bi ustrezali filtru.</h3>
+        <p>Pogrešaš kaj? <a href={url('/sodeluj/#ideja')}>Predlagaj svoj dogodek</a> – morda ga organiziramo skupaj.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VRHUNCI -->
+  <section class="section section--ink">
+    <div class="container highlights">
+      <div>
+        <p class="eyebrow">Vrhunci leta</p>
+        <h2>Tega ne smeš zamuditi.</h2>
+        <p class="lead">Poleg tedenskega programa vsako leto pripravimo nekaj velikih dogodkov, o katerih se govori še dolgo potem.</p>
+        <ul class="hl-list">
+          {
+            highlights.map((h) => (
+              <li>
+                <span class="chip">{h.when}</span>
+                <div>
+                  <h3>{h.title}</h3>
+                  <p>{h.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <figure class="hl-photo">
+        <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" loading="lazy" decoding="async" />
+        <figcaption>Ftrgatev – pune ftrgana družina v akciji.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <dialog class="ev-modal" data-ev-modal aria-labelledby="evm-title">
+    <div class="ev-modal__inner">
+      <button type="button" class="ev-modal__close" data-ev-close aria-label="Zapri podrobnosti dogodka"><Icon name="X" /></button>
+      <span class="chip" data-evm-cat></span>
+      <h2 id="evm-title" data-evm-title></h2>
+      <ul class="ev-modal__meta">
+        <li><Icon name="Calendar" size={18} /> <span data-evm-date></span></li>
+        <li><Icon name="Clock" size={18} /> <span data-evm-time></span></li>
+        <li><Icon name="MapPin" size={18} /> <span data-evm-loc></span></li>
+        <li><Icon name="Ticket" size={18} /> <span data-evm-price></span></li>
+      </ul>
+      <p data-evm-desc></p>
+      <p class="ev-modal__signup" data-evm-signup hidden><Icon name="Info" size={18} /> <span></span></p>
+      <div class="ev-modal__actions">
+        <button type="button" class="btn btn--primary" data-evm-ics><Icon name="CalendarPlus" /> Dodaj v koledar</button>
+        <button type="button" class="btn" data-evm-share><Icon name="Share2" /> <span>Deli dogodek</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="events-data" set:html={JSON.stringify(eventData)} />
+</Base>
+
+<style>
+  .events-section {
+    padding-top: 0;
+  }
+  .filters {
+    position: sticky;
+    top: calc(var(--header-h) + 8px);
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .filters__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 220px;
+    padding: 0 14px;
+    border: var(--border);
+    border-radius: 999px;
+    min-height: 46px;
+  }
+  .filters__search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    background: transparent;
+  }
+  .filters__search:focus-within {
+    box-shadow: 0 0 0 4px var(--sun);
+  }
+  .filters__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fchip {
+    padding: 8px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  .fchip:hover {
+    background: var(--cat, var(--cream-2));
+  }
+  .fchip[aria-pressed='true'] {
+    background: var(--cat, var(--ink));
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .fchip[data-cat='all'][aria-pressed='true'] {
+    color: var(--cream);
+  }
+  .filters__members {
+    font-weight: 600;
+    font-size: 0.9rem;
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .filters {
+      position: static;
+    }
+  }
+
+  .results {
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .month {
+    margin-bottom: 40px;
+  }
+  .month__title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    text-transform: capitalize;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .month__title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--ink);
+    opacity: 0.15;
+  }
+  .empty {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 48px 24px;
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+  .hl-list {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .hl-list li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .hl-list .chip {
+    background: var(--sun);
+    min-width: 76px;
+    justify-content: center;
+  }
+  .hl-list h3 {
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .hl-list p {
+    opacity: 0.8;
+    margin: 0;
+  }
+  .hl-photo {
+    margin: 0;
+    transform: rotate(-2deg);
+  }
+  .hl-photo img {
+    border: 2px solid var(--cream);
+    border-radius: 24px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 100%;
+  }
+  .hl-photo figcaption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  @media (max-width: 860px) {
+    .highlights {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ev-modal {
+    width: min(620px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .ev-modal::backdrop {
+    background: rgba(23, 18, 15, 0.55);
+    backdrop-filter: blur(3px);
+  }
+  .ev-modal__inner {
+    position: relative;
+    padding: clamp(24px, 4vw, 36px);
+    border-top: 12px solid var(--evm-cat, var(--kms));
+  }
+  .ev-modal h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin: 14px 0 18px;
+    padding-right: 40px;
+  }
+  .ev-modal__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .ev-modal__meta {
+    list-style: none;
+    padding: 16px;
+    margin: 0 0 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    background: var(--cream);
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .ev-modal__meta li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .ev-modal__meta {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ev-modal__signup {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--kms-50);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .ev-modal__signup[hidden] {
+    display: none;
+  }
+  .ev-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+</style>
+
+<script>
+  import { downloadIcs } from '../scripts/ics';
+
+  type Ev = {
+    id: string;
+    title: string;
+    start: string;
+    end: string;
+    location: string;
+    price: string;
+    description: string;
+    signup?: string;
+    categoryLabel: string;
+    color: string;
+    dateLabel: string;
+    timeLabel: string;
+  };
+
+  const data: Ev[] = JSON.parse(document.getElementById('events-data')!.textContent || '[]');
+  const byId = new Map(data.map((e) => [e.id, e]));
+
+  // ---------- filtri ----------
+  const wraps = [...document.querySelectorAll<HTMLElement>('[data-ev-wrap]')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.fchip')];
+  const search = document.querySelector<HTMLInputElement>('[data-ev-search]')!;
+  const members = document.querySelector<HTMLInputElement>('[data-ev-members]')!;
+  const count = document.querySelector<HTMLElement>('[data-ev-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-ev-empty]')!;
+  let cat = 'all';
+  const now = Date.now();
+
+  const plural = (n: number) => (n === 1 ? 'dogodek' : n === 2 ? 'dogodka' : n === 3 || n === 4 ? 'dogodki' : 'dogodkov');
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    let n = 0;
+    wraps.forEach((w) => {
+      const show =
+        new Date(w.dataset.end!).getTime() > now &&
+        (cat === 'all' || w.dataset.cat === cat) &&
+        (!members.checked || w.dataset.members === '1') &&
+        (!q || w.dataset.text!.includes(q));
+      w.hidden = !show;
+      if (show) n++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-month]').forEach((m) => {
+      m.hidden = !m.querySelector('[data-ev-wrap]:not([hidden])');
+    });
+    count.textContent = `${n} ${plural(n)} v napovedniku`;
+    empty.hidden = n > 0;
+  }
+
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      cat = c.dataset.cat!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      apply();
+    }),
+  );
+  search.addEventListener('input', apply);
+  members.addEventListener('change', apply);
+  apply();
+
+  // ---------- modal ----------
+  const modal = document.querySelector<HTMLDialogElement>('[data-ev-modal]')!;
+  const $ = (s: string) => modal.querySelector<HTMLElement>(s)!;
+  let current: Ev | null = null;
+  let opener: HTMLElement | null = null;
+
+  function openEvent(id: string, fromHash = false) {
+    const e = byId.get(id);
+    if (!e) return;
+    current = e;
+    $('[data-evm-cat]').textContent = e.categoryLabel;
+    $('[data-evm-cat]').style.background = e.color;
+    modal.querySelector<HTMLElement>('.ev-modal__inner')!.style.setProperty('--evm-cat', e.color);
+    $('[data-evm-title]').textContent = e.title;
+    $('[data-evm-date]').textContent = e.dateLabel;
+    $('[data-evm-time]').textContent = e.timeLabel;
+    $('[data-evm-loc]').textContent = e.location;
+    $('[data-evm-price]').textContent = e.price;
+    $('[data-evm-desc]').textContent = e.description;
+    const signup = $('[data-evm-signup]');
+    signup.hidden = !e.signup;
+    signup.querySelector('span')!.textContent = e.signup ?? '';
+    $('[data-evm-share] span').textContent = 'Deli dogodek';
+    if (!modal.open) modal.showModal();
+    if (!fromHash) history.replaceState(null, '', `#${id}`);
+  }
+
+  function closeModal() {
+    modal.close();
+  }
+
+  modal.addEventListener('close', () => {
+    history.replaceState(null, '', location.pathname);
+    opener?.focus();
+  });
+  modal.addEventListener('click', (e) => e.target === modal && closeModal());
+  $('[data-ev-close]').addEventListener('click', closeModal);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-event-open]').forEach((b) =>
+    b.addEventListener('click', () => {
+      opener = b;
+      openEvent(b.dataset.eventOpen!);
+    }),
+  );
+
+  $('[data-evm-ics]').addEventListener('click', () => current && downloadIcs(current));
+  $('[data-evm-share]').addEventListener('click', async () => {
+    if (!current) return;
+    const shareUrl = `${location.origin}${location.pathname}#${current.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: current.title, text: `${current.title} – ${current.dateLabel}`, url: shareUrl });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        $('[data-evm-share] span').textContent = 'Povezava kopirana!';
+      }
+    } catch {
+      /* uporabnik je preklical deljenje */
+    }
+  });
+
+  // Globoka povezava (#id-dogodka) odpre podrobnosti.
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash && byId.has(hash)) {
+    document.getElementById(hash)?.scrollIntoView({ block: 'center' });
+    openEvent(hash, true);
+  }
+</script>

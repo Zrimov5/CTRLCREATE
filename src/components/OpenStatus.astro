@@ -1,0 +1,45 @@
+---
+interface Props {
+  rules: { days: number[]; slots: string[][] }[];
+  class?: string;
+}
+const { rules, class: className } = Astro.props;
+---
+
+<span class:list={['status', className]} data-open-status={JSON.stringify(rules)}>
+  <span class="status__dot" aria-hidden="true"></span>
+  <span data-status-text>Preverjam odpiralni čas …</span>
+</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .status__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #bbb;
+  }
+  .status.is-open .status__dot {
+    background: #19a35b;
+    box-shadow: 0 0 0 4px rgba(25, 163, 91, 0.2);
+  }
+  .status.is-closed .status__dot {
+    background: var(--kms);
+  }
+</style>
+
+<script>
+  import { mountStatus } from '../scripts/hours';
+  mountStatus();
+</script>

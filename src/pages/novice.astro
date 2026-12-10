@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { news } from '../data/content';
+import { fmt, url, isExternal } from '../lib/utils';
+
+const tags = [...new Set(news.map((n) => n.tag))];
+const [featured, ...rest] = news;
+---
+
+<Base title="Novice" description="Aktualne novice, uradne objave, razpisi za volitve in vabila na skupščine Kluba mariborskih študentov.">
+  <PageHero
+    eyebrow="Novice in objave"
+    title="Kaj je <span class='highlight'>novega</span> v klubu?"
+    lead="Uradne objave, razpisi za volitve, vabila na skupščine in novice iz življenja kluba – vse na enem mestu."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="container">
+      <a
+        href={isExternal(featured.href) ? featured.href : url(featured.href)}
+        target={isExternal(featured.href) ? '_blank' : undefined}
+        rel={isExternal(featured.href) ? 'noopener' : undefined}
+        class="featured card card--hover"
+      >
+        <div class="featured__badge"><Icon name="Megaphone" size={36} /></div>
+        <div>
+          <div class="meta">
+            <span class="chip chip--sun">Izpostavljeno · {featured.tag}</span>
+            <time datetime={featured.date}>{fmt.date(featured.date)}</time>
+          </div>
+          <h2>{featured.title}</h2>
+          <p>{featured.excerpt}</p>
+          <span class="link-arrow">Preberi razpis <Icon name="ArrowUpRight" /></span>
+        </div>
+      </a>
+
+      <div class="news-filter" role="group" aria-label="Filtriraj novice">
+        <button type="button" class="fchip" aria-pressed="true" data-tag="all">Vse</button>
+        {tags.map((t) => <button type="button" class="fchip" aria-pressed="false" data-tag={t}>{t}</button>)}
+      </div>
+
+      <ul class="news-list">
+        {
+          rest.map((n) => (
+            <li data-tag={n.tag}>
+              <a
+                href={isExternal(n.href) ? n.href : url(n.href)}
+                target={isExternal(n.href) ? '_blank' : undefined}
+                rel={isExternal(n.href) ? 'noopener' : undefined}
+                class="news-row"
+              >
+                <time datetime={n.date} class="news-row__date">
+                  <span>{fmt.day(n.date)}</span>
+                  {fmt.monthShort(n.date)}
+                </time>
+                <div class="news-row__body">
+                  <span class="chip">{n.tag}</span>
+                  <h3>{n.title}</h3>
+                  <p>{n.excerpt}</p>
+                </div>
+                <Icon name={isExternal(n.href) ? 'ArrowUpRight' : 'ArrowRight'} class="news-row__arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="archive">
+        Starejše objave najdeš v <a href="https://www.klub-kms.si/novice/" target="_blank" rel="noopener">arhivu novic</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .featured {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: start;
+    text-decoration: none;
+    padding: clamp(24px, 4vw, 44px);
+    margin-bottom: 40px;
+    background: var(--ink);
+    color: var(--cream);
+    box-shadow: 6px 6px 0 var(--kms);
+  }
+  .featured:hover {
+    box-shadow: 9px 9px 0 var(--kms);
+  }
+  .featured__badge {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 24px;
+    background: var(--kms);
+    color: #fff;
+    transform: rotate(-6deg);
+  }
+  .featured h2 {
+    color: #fff;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    max-width: 26ch;
+  }
+  .featured p {
+    opacity: 0.85;
+    max-width: 60ch;
+  }
+  .featured .link-arrow {
+    color: var(--sun);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+  .chip--sun {
+    background: var(--sun);
+  }
+  @media (max-width: 640px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+    .featured__badge {
+      width: 64px;
+      height: 64px;
+    }
+  }
+
+  .news-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .fchip {
+    padding: 8px 14px;
+    min-height: 40px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .fchip[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .news-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--border);
+  }
+  .news-row {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 24px 8px;
+    border-bottom: var(--border);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .news-row:hover {
+    background: var(--paper);
+  }
+  .news-row__date {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .news-row__date span {
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .news-row h3 {
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    margin: 10px 0 6px;
+  }
+  .news-row p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+  }
+  .news-row :global(.news-row__arrow) {
+    transition: transform 0.15s ease;
+  }
+  .news-row:hover :global(.news-row__arrow) {
+    transform: translate(3px, -3px);
+    color: var(--kms);
+  }
+  .news-row:hover h3 {
+    color: var(--kms);
+  }
+  @media (max-width: 560px) {
+    .news-row {
+      grid-template-columns: 56px 1fr;
+      gap: 14px;
+    }
+    .news-row :global(.news-row__arrow) {
+      display: none;
+    }
+    .news-row__date span {
+      font-size: 1.7rem;
+    }
+  }
+  .archive {
+    margin-top: 24px;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.news-filter .fchip')];
+  const rows = [...document.querySelectorAll<HTMLElement>('.news-list li')];
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      rows.forEach((r) => (r.hidden = c.dataset.tag !== 'all' && r.dataset.tag !== c.dataset.tag));
+    }),
+  );
+</script>

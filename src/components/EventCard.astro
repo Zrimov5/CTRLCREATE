@@ -1,0 +1,143 @@
+---
+import Icon from './Icon.astro';
+import { categories, type KmsEvent } from '../data/events';
+import { fmt, url } from '../lib/utils';
+
+interface Props {
+  event: KmsEvent;
+  linkToPage?: boolean;
+}
+const { event: e, linkToPage = false } = Astro.props;
+const cat = categories[e.category];
+---
+
+<article class="ev card card--hover" id={linkToPage ? undefined : e.id} data-category={e.category} data-event-id={e.id} style={`--cat:${cat.color}`}>
+  <div class="ev__date" aria-hidden="true">
+    <span class="ev__day">{fmt.day(e.start)}</span>
+    <span class="ev__mon">{fmt.monthShort(e.start)}</span>
+  </div>
+  <div class="ev__body">
+    <div class="ev__chips">
+      <span class="chip ev__cat">{cat.label}</span>
+      {e.membersOnly && <span class="chip"><Icon name="Heart" /> Ugodno za člane</span>}
+    </div>
+    <h3 class="ev__title">
+      {
+        linkToPage ? (
+          <a href={url(`/dogodki/#${e.id}`)} class="ev__link">{e.title}</a>
+        ) : (
+          <button type="button" class="ev__link" data-event-open={e.id}>{e.title}</button>
+        )
+      }
+    </h3>
+    <p class="ev__excerpt">{e.excerpt}</p>
+    <ul class="ev__meta">
+      <li><Icon name="Calendar" size={16} /> <span class="sr-only">Datum:</span>{fmt.weekday(e.start)}, {fmt.date(e.start)}</li>
+      <li><Icon name="Clock" size={16} /> {fmt.time(e.start)} – {fmt.time(e.end)}</li>
+      <li><Icon name="MapPin" size={16} /> {e.location}</li>
+      <li><Icon name="Ticket" size={16} /> {e.price}</li>
+    </ul>
+  </div>
+</article>
+
+<style>
+  .ev {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+    align-items: start;
+    height: 100%;
+  }
+  .ev__date {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    padding: 10px 0 8px;
+    border: var(--border);
+    border-radius: 14px;
+    background: var(--cat);
+    font-family: var(--font-display);
+    line-height: 1;
+    text-align: center;
+  }
+  .ev__day {
+    font-size: 1.9rem;
+    font-weight: 800;
+  }
+  .ev__mon {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+  .ev__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ev__cat {
+    background: var(--cat);
+  }
+  .ev__title {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  .ev__link {
+    all: unset;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .ev__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+  .ev__link:focus-visible::after {
+    outline: 3px solid var(--kms);
+    outline-offset: 3px;
+  }
+  .ev:hover .ev__title {
+    color: var(--kms);
+  }
+  .ev__excerpt {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+  .ev__meta {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .ev__meta li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ev__meta :global(svg) {
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  @media (max-width: 420px) {
+    .ev {
+      grid-template-columns: 1fr;
+    }
+    .ev__date {
+      width: auto;
+      justify-self: start;
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+    .ev__mon {
+      margin: 0;
+    }
+  }
+</style>

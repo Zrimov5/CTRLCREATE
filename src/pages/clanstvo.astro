@@ -1,0 +1,557 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { benefits, faq } from '../data/content';
+import { JOIN_URL, site } from '../data/site';
+import { url } from '../lib/utils';
+---
+
+<Base title="Članstvo in ugodnosti" description="Postani član Kluba mariborskih študentov: pogoji, ugodnosti, postopek včlanitve in pogosta vprašanja.">
+  <PageHero
+    tone="red"
+    eyebrow="Članstvo"
+    title="Postani član. Dobiš <span class='highlight' style='color:var(--ink)'>več</span>, kot pričakuješ."
+    lead="Dogodki, popusti, Pisarna, nova poznanstva in prostor za tvoje ideje. Včlanitev je enostavna – izpolniš spletno prijavnico in to je to."
+  >
+    <div class="hero-cta" data-join-cta>
+      <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
+        <Icon name="Heart" /> Izpolni prijavnico <Icon name="ArrowUpRight" />
+      </a>
+      <a href="#preveri" class="btn btn--lg">Ali ustrezam pogojem?</a>
+    </div>
+    <div slot="aside" class="member-card" aria-hidden="true">
+      <div class="member-card__top">
+        <img src={site.logo} alt="" width="110" height="73" />
+        <span>ČLANSKA IZKAZNICA</span>
+      </div>
+      <div class="member-card__name">Tvoje Ime</div>
+      <div class="member-card__row">
+        <span>Član od<br /><strong>danes</strong></span>
+        <span>Status<br /><strong>pune ftrgan</strong></span>
+      </div>
+      <span class="member-card__heart"><Icon name="Heart" size={30} /></span>
+    </div>
+  </PageHero>
+
+  <!-- PREVERI POGOJE -->
+  <section class="section" id="preveri">
+    <div class="container check-grid">
+      <div class="reveal">
+        <p class="eyebrow">Hitri test</p>
+        <h2>Ali lahko postanem član?</h2>
+        <p class="lead">Odgovori na dve vprašanji in takoj izveš, ali se lahko včlaniš v KMŠ.</p>
+        <p class="hint">
+          <Icon name="MapPin" size={18} /> Pod UE Maribor in UE Pesnica spadajo občine Maribor, Duplek, Hoče - Slivnica, Lovrenc na Pohorju, Miklavž na Dravskem polju,
+          Rače - Fram, Ruše, Selnica ob Dravi, Starše, Pesnica, Kungota in Šentilj.
+        </p>
+      </div>
+
+      <form class="quiz card reveal" data-quiz>
+        <fieldset>
+          <legend><span class="quiz__n">1</span> Ali imaš stalno prebivališče v UE Maribor ali UE Pesnica?</legend>
+          <div class="quiz__opts">
+            <label class="opt"><input type="radio" name="q1" value="da" /> <span>Da</span></label>
+            <label class="opt"><input type="radio" name="q1" value="ne" /> <span>Ne</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span class="quiz__n">2</span> Imaš potrdilo o vpisu s fakultete ali srednje šole?</legend>
+          <div class="quiz__opts">
+            <label class="opt"><input type="radio" name="q2" value="student" /> <span>Da, sem študent_ka</span></label>
+            <label class="opt"><input type="radio" name="q2" value="dijak" /> <span>Da, sem dijak_inja</span></label>
+            <label class="opt"><input type="radio" name="q2" value="ne" /> <span>Ne</span></label>
+          </div>
+        </fieldset>
+        <div class="quiz__result" data-result aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- UGODNOSTI -->
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Ugodnosti</p>
+          <h2>Kaj dobiš kot član?</h2>
+        </div>
+        <p>Članstvo ti odpre vrata do vsega, kar KMŠ počne – in še malo več.</p>
+      </div>
+      <div class="grid grid-3">
+        {
+          benefits.map((b, i) => (
+            <div class="benefit card reveal" style={`transition-delay:${(i % 3) * 70}ms`}>
+              <span class="icon-badge">
+                <Icon name={b.icon} />
+              </span>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- KAKO SE VČLANIM -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Postopek</p>
+          <h2>Dva načina, isti rezultat.</h2>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="way card reveal way--main">
+          <span class="sticker">Priporočeno</span>
+          <h3><Icon name="Zap" /> Spletna prijava</h3>
+          <ol>
+            <li>Klikni na gumb in odpri spletno prijavnico.</li>
+            <li>Vpiši svoje podatke in naloži potrdilo o vpisu.</li>
+            <li>Ko prijavo potrdimo, si uradno član_ica KMŠ.</li>
+          </ol>
+          <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-join-cta>
+            <Icon name="Heart" /> Odpri prijavnico <Icon name="ArrowUpRight" />
+          </a>
+        </div>
+        <div class="way card reveal">
+          <h3><Icon name="FileText" /> Osebno v Pisarni</h3>
+          <ol>
+            <li>Prenesi in natisni pristopno izjavo.</li>
+            <li>Izpolni jo in priloži potrdilo o vpisu.</li>
+            <li>Prinesi ju v Pisarno na {site.address.street} v času uradnih ur.</li>
+          </ol>
+          <div class="way__docs">
+            <a href={site.forms.studentDoc} class="btn btn--sm"><Icon name="Download" /> Pristopna izjava – študenti</a>
+            <a href={site.forms.pupilDoc} class="btn btn--sm"><Icon name="Download" /> Pristopna izjava – dijaki</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ČLAN vs AKTIVIST -->
+  <section class="section section--ink">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Član ali aktivist?</p>
+          <h2>Izberi, koliko se želiš vključiti.</h2>
+        </div>
+      </div>
+      <div class="grid grid-2 compare">
+        <div class="tier reveal">
+          <h3>Član</h3>
+          <p>Za vse, ki želijo uživati v dogodkih in ugodnostih.</p>
+          <ul>
+            <li><Icon name="Check" size={18} /> Ugodnosti in popusti</li>
+            <li><Icon name="Check" size={18} /> Dogodki, predavanja, izleti</li>
+            <li><Icon name="Check" size={18} /> Glasovanje na skupščini</li>
+            <li><Icon name="Check" size={18} /> Študentska svetovalnica</li>
+          </ul>
+          <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun">Postani član</a>
+        </div>
+        <div class="tier tier--plus reveal">
+          <span class="sticker">+ izkušnje</span>
+          <h3>Aktivist</h3>
+          <p>Za tiste, ki želijo dogodke tudi soustvarjati.</p>
+          <ul>
+            <li><Icon name="Check" size={18} /> Vse, kar dobi član</li>
+            <li><Icon name="Check" size={18} /> Organizacija dogodkov in projektov</li>
+            <li><Icon name="Check" size={18} /> Foto, video, marketing, PR, oblikovanje</li>
+            <li><Icon name="Check" size={18} /> Reference in izkušnje za CV</li>
+          </ul>
+          <a href={url('/sodeluj/#aktivist')} class="btn btn--primary">Postani aktivist</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container faq-wrap">
+      <div class="reveal">
+        <p class="eyebrow">Pogosta vprašanja</p>
+        <h2>Še kaj ni jasno?</h2>
+        <p>Piši nam na <a href={`mailto:${site.email}`}>{site.email}</a> ali se oglasi v Pisarni.</p>
+      </div>
+      <div class="faq">
+        {
+          faq.map((f, i) => (
+            <details class="faq__item" open={i === 0}>
+              <summary>
+                {f.q}
+                <Icon name="Plus" size={22} />
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .hero-cta .btn:not(.btn--sun) {
+    --btn-bg: transparent;
+    --btn-fg: #fff;
+    border-color: #fff;
+    box-shadow: none;
+  }
+
+  .member-card {
+    position: relative;
+    max-width: 400px;
+    margin-inline: auto;
+    aspect-ratio: 1.586;
+    padding: 24px;
+    border: var(--border);
+    border-radius: 22px;
+    background: linear-gradient(135deg, #1d1714 0%, #3a2a24 100%);
+    color: var(--cream);
+    box-shadow: 8px 8px 0 var(--ink);
+    transform: rotate(-5deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    50% {
+      transform: rotate(-3deg) translateY(-8px);
+    }
+  }
+  .member-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    opacity: 0.9;
+  }
+  .member-card__top img {
+    width: 92px;
+  }
+  .member-card__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+  }
+  .member-card__row {
+    display: flex;
+    gap: 32px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+  }
+  .member-card__row strong {
+    font-size: 0.95rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--sun);
+  }
+  .member-card__heart {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    color: var(--kms);
+  }
+  .member-card__heart :global(svg) {
+    fill: var(--kms);
+  }
+
+  .check-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+  .hint {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--cream-2);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .hint :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--kms);
+  }
+  .quiz {
+    display: grid;
+    gap: 24px;
+  }
+  .quiz fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .quiz legend {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+  .quiz__n {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.95rem;
+  }
+  .quiz__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .opt span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 18px;
+    border: var(--border);
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--paper);
+    transition: background-color 0.15s ease;
+  }
+  .opt span:hover {
+    background: var(--cream-2);
+  }
+  .opt input:checked + span {
+    background: var(--ink);
+    color: var(--cream);
+    box-shadow: 3px 3px 0 var(--kms);
+  }
+  .opt input:focus-visible + span {
+    outline: 3px solid var(--kms);
+    outline-offset: 3px;
+  }
+  .quiz__result:empty {
+    display: none;
+  }
+  .quiz__result {
+    padding: 20px;
+    border: var(--border);
+    border-radius: 16px;
+    animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .quiz__result.is-yes {
+    background: var(--c-solidarnost);
+  }
+  .quiz__result.is-no {
+    background: var(--kms-50);
+  }
+  .quiz__result :global(strong) {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+  .quiz__result :global(p) {
+    margin: 0 0 14px;
+  }
+  .quiz__result :global(p:last-child) {
+    margin: 0;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.92);
+      opacity: 0;
+    }
+  }
+  @media (max-width: 860px) {
+    .check-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .benefit .icon-badge {
+    margin-bottom: 16px;
+  }
+  .benefit p {
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .way {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .way--main {
+    background: var(--sun);
+  }
+  .way--main .sticker {
+    position: absolute;
+    top: -16px;
+    right: 20px;
+    background: var(--kms);
+    color: #fff;
+  }
+  .way h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.6rem;
+  }
+  .way ol {
+    margin: 0 0 12px;
+    padding-left: 22px;
+    display: grid;
+    gap: 6px;
+  }
+  .way > .btn {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .way__docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .tier {
+    position: relative;
+    padding: clamp(24px, 4vw, 40px);
+    border: 2px solid rgba(251, 245, 236, 0.3);
+    border-radius: 24px;
+  }
+  .tier--plus {
+    border-color: var(--kms);
+    background: rgba(198, 43, 46, 0.12);
+  }
+  .tier .sticker {
+    position: absolute;
+    top: -16px;
+    right: 20px;
+  }
+  .tier h3 {
+    color: #fff;
+    font-size: 2rem;
+  }
+  .tier p {
+    opacity: 0.8;
+  }
+  .tier ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: grid;
+    gap: 10px;
+  }
+  .tier li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .tier li :global(svg) {
+    color: var(--sun);
+    flex-shrink: 0;
+  }
+
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+  .faq {
+    display: grid;
+    gap: 12px;
+  }
+  .faq__item {
+    border: var(--border);
+    border-radius: 16px;
+    background: var(--paper);
+    overflow: hidden;
+  }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item summary :global(svg) {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .faq__item[open] summary :global(svg) {
+    transform: rotate(45deg);
+    color: var(--kms);
+  }
+  .faq__item[open] summary {
+    background: var(--cream);
+  }
+  .faq__item p {
+    padding: 0 20px 18px;
+    margin: 14px 0 0;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script define:vars={{ JOIN_URL, skis: site.partners[0].href, email: site.email }}>
+  const form = document.querySelector('[data-quiz]');
+  const out = form.querySelector('[data-result]');
+
+  form.addEventListener('change', () => {
+    const q1 = form.q1.value;
+    const q2 = form.q2.value;
+    if (!q1 || !q2) return;
+    out.className = 'quiz__result';
+    if (q1 === 'da' && q2 !== 'ne') {
+      out.classList.add('is-yes');
+      const who = q2 === 'dijak' ? 'dijak_inja' : 'študent_ka';
+      out.innerHTML = `<strong>Super, ustrezaš pogojem! 🎉</strong><p>Kot ${who} z bivališčem v naši regiji se lahko takoj včlaniš.</p><a class="btn btn--primary" href="${JOIN_URL}" target="_blank" rel="noopener">Včlani se zdaj ↗</a>`;
+    } else if (q1 === 'da') {
+      out.classList.add('is-no');
+      out.innerHTML = `<strong>Skoraj!</strong><p>Za včlanitev potrebuješ potrdilo o vpisu. Dobiš ga v referatu svoje fakultete ali na šoli – potem se vrni in se pridruži.</p>`;
+    } else {
+      out.classList.add('is-no');
+      out.innerHTML = `<strong>Žal ne ustrezaš pogojem za člana KMŠ.</strong><p>A ne obupaj – po Sloveniji deluje veliko študentskih klubov. Poišči svojega prek <a href="${skis}" target="_blank" rel="noopener">Zveze ŠKIS</a>. Na naše dogodke pa si vseeno vedno dobrodošel_la!</p>`;
+    }
+  });
+</script>
