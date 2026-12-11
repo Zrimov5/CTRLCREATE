@@ -19,7 +19,8 @@ const cat = categories[e.category];
   <div class="ev__body">
     <div class="ev__chips">
       <span class="chip ev__cat">{cat.label}</span>
-      {e.membersOnly && <span class="chip"><Icon name="Heart" /> Ugodno za člane</span>}
+      <span class="chip chip--red ev__soon" data-countdown={e.start} data-countdown-end={e.end} hidden></span>
+      {e.membersOnly && <span class="chip chip--rose"><Icon name="Heart" /> Ugodno za člane</span>}
     </div>
     <h3 class="ev__title">
       {
@@ -77,6 +78,9 @@ const cat = categories[e.category];
     gap: 6px;
     margin-bottom: 10px;
   }
+  .ev__soon[hidden] {
+    display: none;
+  }
   .ev__cat {
     background: var(--cat);
   }
@@ -122,7 +126,7 @@ const cat = categories[e.category];
   }
   .ev__meta :global(svg) {
     flex-shrink: 0;
-    color: var(--ink);
+    color: var(--kms);
   }
   @media (max-width: 420px) {
     .ev {

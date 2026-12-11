@@ -62,3 +62,16 @@ export function downloadIcs(e: IcsEvent) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/** Ustvari povezavo za dodajanje dogodka v Google Koledar z enim klikom. */
+export function buildGoogleCalendarUrl(e: IcsEvent): string {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: e.title,
+    dates: `${toIcsLocal(e.start)}/${toIcsLocal(e.end)}`,
+    ctz: 'Europe/Ljubljana',
+    location: e.location,
+    details: e.description,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}

@@ -30,7 +30,7 @@ const opportunities = [
     lead="V KMŠ ima vsaka dobra ideja možnost, da postane dogodek. Pridruži se kot aktivist, pomagaj kot prostovoljec ali nam preprosto povej, kaj pogrešaš."
   >
     <nav class="jump" aria-label="Na tej strani">
-      <a href="#aktivist" class="btn btn--sm"><Icon name="Megaphone" /> Postani aktivist</a>
+      <a href="#aktivist" class="btn btn--sm btn--primary"><Icon name="Megaphone" /> Postani aktivist</a>
       <a href="#priloznosti" class="btn btn--sm"><Icon name="Star" /> Priložnosti</a>
       <a href="#ideja" class="btn btn--sm btn--sun"><Icon name="Lightbulb" /> Predlagaj idejo</a>
     </nav>
@@ -61,9 +61,14 @@ const opportunities = [
       <ul class="areas reveal" aria-label="Področja dela aktivistov">
         {
           areas.map((a) => (
-            <li class="area">
-              <Icon name={a.icon} size={26} />
-              <span>{a.t}</span>
+            <li>
+              <a
+                class="area"
+                href={`mailto:${site.activistEmail}?subject=${encodeURIComponent(`Želim postati aktivist KMŠ – ${a.t}`)}`}
+              >
+                <Icon name={a.icon} size={26} />
+                <span>{a.t}</span>
+              </a>
             </li>
           ))
         }
@@ -83,9 +88,9 @@ const opportunities = [
       </div>
       <div class="grid grid-2">
         {
-          opportunities.map((o) => (
+          opportunities.map((o, i) => (
             <div class="opp card card--hover reveal">
-              <span class="icon-badge">
+              <span class:list={['icon-badge', { 'icon-badge--red': i % 3 === 0 }]}>
                 <Icon name={o.icon} />
               </span>
               <div>
@@ -150,10 +155,13 @@ const opportunities = [
           <span>Pri izvedbi bi rad_a tudi pomagal_a.</span>
         </label>
         <button class="btn btn--primary btn--lg" type="submit"><Icon name="Send" /> Pošlji idejo</button>
-        <p class="form-msg form-msg--ok" role="status" data-ok>
+        <div class="form-msg form-msg--ok" role="status" data-ok>
           <Icon name="Check" />
-          <span>Odpiramo tvoj e-poštni program s pripravljenim sporočilom – samo še klikni »Pošlji«. Hvala za idejo!</span>
-        </p>
+          <div class="form-msg__body">
+            <span>Odpiramo tvoj e-poštni program s pripravljenim sporočilom – samo še klikni »Pošlji«. Hvala za idejo!</span>
+            <button type="button" class="copy-inline" data-copy-idea>Kopiraj besedilo za e-pošto</button>
+          </div>
+        </div>
         <p class="form-msg form-msg--err" role="alert" data-err><Icon name="CircleAlert" /> <span data-err-text></span></p>
       </form>
     </div>
@@ -187,35 +195,44 @@ const opportunities = [
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
+  .areas li {
+    display: flex;
+  }
   .area {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
     padding: 18px;
     border: var(--border);
     border-radius: 16px;
     background: var(--cream);
+    color: var(--ink);
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.2;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--ink);
     transition:
       transform 0.15s ease,
-      background-color 0.15s ease;
+      box-shadow 0.15s ease;
   }
-  .area:nth-child(4n + 1) {
-    background: var(--c-kultura);
+  .areas li:nth-child(4n + 1) .area {
+    background: var(--kms);
+    color: #fff;
   }
-  .area:nth-child(4n + 2) {
+  .areas li:nth-child(4n + 2) .area {
     background: var(--c-znanje);
   }
-  .area:nth-child(4n + 3) {
-    background: var(--c-zabava);
+  .areas li:nth-child(4n + 3) .area {
+    background: var(--sun);
   }
-  .area:nth-child(4n + 4) {
+  .areas li:nth-child(4n + 4) .area {
     background: var(--c-solidarnost);
   }
   .area:hover {
-    transform: rotate(-2deg) scale(1.03);
+    transform: rotate(-2deg) translateY(-3px);
+    box-shadow: 5px 5px 0 var(--ink);
   }
   @media (max-width: 860px) {
     .activist {
@@ -302,10 +319,35 @@ const opportunities = [
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .pill span:hover {
+    background: var(--kms-50);
   }
   .pill input:checked + span {
-    background: var(--sun);
+    background: var(--kms);
+    color: #fff;
     box-shadow: 2px 2px 0 var(--ink);
+  }
+  .form-msg__body {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .copy-inline {
+    padding: 5px 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-inline:hover {
+    background: var(--kms);
+    color: #fff;
   }
   .pill input:focus-visible + span {
     outline: 3px solid var(--kms);
@@ -335,6 +377,18 @@ const opportunities = [
 
   idea.addEventListener('input', () => (counter.textContent = `${idea.value.length} / 1500`));
 
+  let lastPrepared = '';
+  const copyBtn = form.querySelector<HTMLButtonElement>('[data-copy-idea]');
+  copyBtn?.addEventListener('click', async () => {
+    if (!lastPrepared) return;
+    try {
+      await navigator.clipboard.writeText(lastPrepared);
+      copyBtn.textContent = 'Kopirano! Pošlji na info@klub-kms.si';
+    } catch {
+      copyBtn.textContent = 'Kopiranje ni uspelo – uporabi e-pošto info@klub-kms.si';
+    }
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     ok.classList.remove('is-visible');
@@ -348,6 +402,8 @@ const opportunities = [
       '',
       String(d.get('idea')),
     ].join('\n');
+    lastPrepared = `Prejemnik: info@klub-kms.si\nZadeva: Predlog ideje: ${d.get('type')}\n\n${body}`;
+    if (copyBtn) copyBtn.textContent = 'Kopiraj besedilo za e-pošto';
     ok.classList.add('is-visible');
     openMail('info@klub-kms.si', `Predlog ideje: ${d.get('type')}`, body);
   });

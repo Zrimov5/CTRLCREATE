@@ -13,23 +13,38 @@ import { site, officeHours } from '../data/site';
 
   <section class="section section--tight" style="padding-top:0">
     <div class="container contact-grid">
-      <a href={`mailto:${site.email}`} class="cbox card card--hover">
-        <span class="icon-badge"><Icon name="Mail" /></span>
+      <div class="cbox card card--hover">
+        <div class="cbox__head">
+          <span class="icon-badge icon-badge--red"><Icon name="Mail" /></span>
+          <button type="button" class="copy-btn" data-copy={site.email} aria-label="Kopiraj e-poštni naslov">
+            <Icon name="Copy" size={15} /> <span>Kopiraj</span>
+          </button>
+        </div>
         <span class="cbox__label">E-pošta</span>
-        <strong>{site.email}</strong>
-      </a>
-      <a href={site.phone.href} class="cbox card card--hover">
-        <span class="icon-badge" style="background:var(--c-znanje)"><Icon name="Phone" /></span>
+        <a href={`mailto:${site.email}`} class="cbox__link"><strong>{site.email}</strong></a>
+      </div>
+      <div class="cbox card card--hover">
+        <div class="cbox__head">
+          <span class="icon-badge" style="background:var(--c-znanje)"><Icon name="Phone" /></span>
+          <button type="button" class="copy-btn" data-copy={site.phone.display} aria-label="Kopiraj telefonsko številko">
+            <Icon name="Copy" size={15} /> <span>Kopiraj</span>
+          </button>
+        </div>
         <span class="cbox__label">Telefon</span>
-        <strong>{site.phone.display}</strong>
+        <a href={site.phone.href} class="cbox__link"><strong>{site.phone.display}</strong></a>
         <span class="cbox__sub">{site.phone.person}</span>
-      </a>
-      <a href={site.mapUrl} target="_blank" rel="noopener" class="cbox card card--hover">
-        <span class="icon-badge" style="background:var(--c-kultura)"><Icon name="MapPin" /></span>
+      </div>
+      <div class="cbox card card--hover">
+        <div class="cbox__head">
+          <span class="icon-badge" style="background:var(--sun)"><Icon name="MapPin" /></span>
+          <button type="button" class="copy-btn" data-copy={`${site.address.street}, ${site.address.city}`} aria-label="Kopiraj naslov">
+            <Icon name="Copy" size={15} /> <span>Kopiraj</span>
+          </button>
+        </div>
         <span class="cbox__label">Naslov</span>
-        <strong>{site.address.street}</strong>
+        <a href={site.mapUrl} target="_blank" rel="noopener" class="cbox__link"><strong>{site.address.street}</strong></a>
         <span class="cbox__sub">{site.address.city}</span>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -84,9 +99,15 @@ import { site, officeHours } from '../data/site';
           Prepis, ponavljanje letnika, pavziranje, prehod v višji letnik z manjkajočimi KT, podaljšanje statusa, absolventski staž, plačevanje
           izpitov … Skrbniki Študentske svetovalnice ti odgovorijo razumljivo in hitro – ali te napotijo na pravo institucijo.
         </p>
-        <ul class="topics">
-          {['Status študenta', 'Prepisi in vpis', 'Izpiti in KT', 'Absolventski staž', 'Pravice študentov', 'Članstvo v KMŠ'].map((t) => <li class="chip">{t}</li>)}
-        </ul>
+        <div class="topics" role="group" aria-label="Hitra izbira teme vprašanja">
+          {
+            ['Status študenta', 'Prepisi in vpis', 'Izpiti in KT', 'Absolventski staž', 'Pravice študentov', 'Članstvo v KMŠ'].map((t) => (
+              <button type="button" class="chip topic-btn" data-topic-pick={t}>
+                {t}
+              </button>
+            ))
+          }
+        </div>
       </div>
       <form class="card qform" data-contact-form novalidate>
         <div class="field">
@@ -112,7 +133,13 @@ import { site, officeHours } from '../data/site';
           <textarea class="textarea" id="c-msg" name="msg" required></textarea>
         </div>
         <button class="btn btn--primary btn--lg" type="submit"><Icon name="Send" /> Pošlji sporočilo</button>
-        <p class="form-msg form-msg--ok" role="status" data-ok><Icon name="Check" /> <span>Odpiramo tvoj e-poštni program s pripravljenim sporočilom. Hvala!</span></p>
+        <div class="form-msg form-msg--ok" role="status" data-ok>
+          <Icon name="Check" />
+          <div class="form-msg__body">
+            <span>Odpiramo tvoj e-poštni program s pripravljenim sporočilom. Hvala!</span>
+            <button type="button" class="copy-inline" data-copy-msg>Kopiraj sporočilo</button>
+          </div>
+        </div>
         <p class="form-msg form-msg--err" role="alert" data-err><Icon name="CircleAlert" /> <span data-err-text></span></p>
       </form>
     </div>
@@ -128,10 +155,37 @@ import { site, officeHours } from '../data/site';
   .cbox {
     display: grid;
     gap: 4px;
+    align-content: start;
+  }
+  .cbox__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .cbox__link {
     text-decoration: none;
   }
-  .cbox .icon-badge {
-    margin-bottom: 14px;
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .copy-btn:hover,
+  .copy-btn.is-copied {
+    background: var(--kms);
+    color: #fff;
   }
   .cbox__label {
     font-size: 0.8rem;
@@ -149,7 +203,7 @@ import { site, officeHours } from '../data/site';
     color: var(--muted);
     font-size: 0.92rem;
   }
-  .cbox:hover strong {
+  .cbox__link:hover strong {
     color: var(--kms);
   }
   @media (max-width: 860px) {
@@ -193,8 +247,14 @@ import { site, officeHours } from '../data/site';
     border-radius: 10px;
   }
   .hours div.is-today {
-    background: var(--sun);
+    background: var(--kms-50);
+    color: var(--kms-600);
     font-weight: 700;
+  }
+  .hours div.is-today dt::after {
+    content: ' · Danes';
+    font-weight: 800;
+    color: var(--kms);
   }
   .hours dd {
     margin: 0;
@@ -250,21 +310,86 @@ import { site, officeHours } from '../data/site';
     box-shadow: 3px 3px 0 var(--ink);
   }
   .topics {
-    list-style: none;
-    padding: 0;
     margin: 20px 0 0;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
+  .topic-btn {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .topic-btn:hover {
+    background: var(--kms);
+    color: #fff;
+    transform: translateY(-2px);
+  }
   .qform {
     display: grid;
     gap: 16px;
+  }
+  .form-msg__body {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .copy-inline {
+    padding: 5px 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-inline:hover {
+    background: var(--kms);
+    color: #fff;
   }
 </style>
 
 <script>
   import { validateForm, openMail } from '../scripts/forms';
+
+  // Kopiranje kontaktnih podatkov z enim klikom.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        const span = btn.querySelector('span')!;
+        span.textContent = 'Kopirano!';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          span.textContent = 'Kopiraj';
+          btn.classList.remove('is-copied');
+        }, 1800);
+      } catch {
+        /* odložišče ni na voljo */
+      }
+    });
+  });
+
+  // Klik na temo svetovalnice izbere temo in fokusira sporočilo.
+  const topicSelect = document.querySelector<HTMLSelectElement>('#c-topic');
+  const msgArea = document.querySelector<HTMLTextAreaElement>('#c-msg');
+  document.querySelectorAll<HTMLButtonElement>('[data-topic-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pick = btn.dataset.topicPick!;
+      if (topicSelect) {
+        topicSelect.value = pick === 'Članstvo v KMŠ' ? 'Članstvo' : 'Vprašanje za Študentsko svetovalnico';
+      }
+      if (msgArea) {
+        if (!msgArea.value.trim()) msgArea.value = `Pozdravljeni, imam vprašanje glede: ${pick}.\n`;
+        msgArea.focus();
+        msgArea.setSelectionRange(msgArea.value.length, msgArea.value.length);
+      }
+    });
+  });
 
   // Označi današnji dan v uradnih urah.
   const today = Number(
@@ -280,12 +405,28 @@ import { site, officeHours } from '../data/site';
   const ok = form.querySelector<HTMLElement>('[data-ok]')!;
   const err = form.querySelector<HTMLElement>('[data-err]')!;
   const errText = form.querySelector<HTMLElement>('[data-err-text]')!;
+  const copyMsgBtn = form.querySelector<HTMLButtonElement>('[data-copy-msg]');
+  let lastPrepared = '';
+
+  copyMsgBtn?.addEventListener('click', async () => {
+    if (!lastPrepared) return;
+    try {
+      await navigator.clipboard.writeText(lastPrepared);
+      copyMsgBtn.textContent = 'Kopirano! Pošlji na info@klub-kms.si';
+    } catch {
+      copyMsgBtn.textContent = 'Kopiranje ni uspelo – piši na info@klub-kms.si';
+    }
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     ok.classList.remove('is-visible');
     if (!validateForm(form, err, errText)) return;
     const d = new FormData(form);
+    const body = `${d.get('msg')}\n\n—\n${d.get('name')}\n${d.get('email')}`;
+    lastPrepared = `Prejemnik: info@klub-kms.si\nZadeva: ${d.get('topic')} – ${d.get('name')}\n\n${body}`;
+    if (copyMsgBtn) copyMsgBtn.textContent = 'Kopiraj sporočilo';
     ok.classList.add('is-visible');
-    openMail('info@klub-kms.si', `${d.get('topic')} – ${d.get('name')}`, `${d.get('msg')}\n\n—\n${d.get('name')}\n${d.get('email')}`);
+    openMail('info@klub-kms.si', `${d.get('topic')} – ${d.get('name')}`, body);
   });
 </script>

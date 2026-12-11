@@ -66,9 +66,9 @@ const timeline = [
       <div class="values">
         {
           valueCards.map((v, i) => (
-            <div class="value card reveal" style={`transition-delay:${i * 60}ms`}>
+            <div class="value card card--hover reveal" style={`transition-delay:${i * 60}ms`}>
               <span class="value__n">0{i + 1}</span>
-              <span class="icon-badge">
+              <span class:list={['icon-badge', { 'icon-badge--red': i % 2 === 0 }]}>
                 <Icon name={v.icon} />
               </span>
               <h3>{v.title}</h3>
@@ -194,7 +194,7 @@ const timeline = [
     border: var(--border);
     border-radius: 26px;
     overflow: hidden;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-red-lg);
     transform: rotate(2deg);
   }
   .about-photo img {
@@ -214,8 +214,10 @@ const timeline = [
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.01em;
-    padding-left: 20px;
-    border-left: 4px solid var(--kms);
+    padding: 18px 22px;
+    border-left: 5px solid var(--kms);
+    border-radius: 0 16px 16px 0;
+    background: var(--kms-50);
   }
 
   .values {
@@ -354,12 +356,12 @@ const timeline = [
     transition: background-color 0.15s ease;
   }
   .organ-tab:hover {
-    background: var(--cream-2);
+    background: var(--kms-50);
   }
   .organ-tab[aria-selected='true'] {
-    background: var(--ink);
-    color: var(--cream);
-    box-shadow: 3px 3px 0 var(--kms);
+    background: var(--kms);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--ink);
   }
   .organ-tab__short {
     display: grid;
@@ -466,6 +468,12 @@ const timeline = [
     text-decoration: none;
     font-family: var(--font-display);
     font-size: 1.4rem;
+  }
+  .partner:hover {
+    color: var(--kms);
+  }
+  .partner:hover :global(svg) {
+    color: var(--kms);
   }
   @media (max-width: 860px) {
     .partners {

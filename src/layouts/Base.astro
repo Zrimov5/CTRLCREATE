@@ -111,6 +111,29 @@ const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih štude
         fab?.classList.toggle('is-visible', window.scrollY > 500 && visible.size === 0);
       }
       window.addEventListener('scroll', update, { passive: true });
+
+      // Žive oznake odštevanja za prihajajoče dogodke ("Danes!", "Jutri", "Čez X dni").
+      const nowMs = Date.now();
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+        const start = new Date(el.dataset.countdown!);
+        const end = new Date(el.dataset.countdownEnd || el.dataset.countdown!);
+        if (end.getTime() <= nowMs) return;
+        const evDay = new Date(start);
+        evDay.setHours(0, 0, 0, 0);
+        const days = Math.round((evDay.getTime() - todayStart.getTime()) / 86_400_000);
+        if (days <= 0) {
+          el.textContent = start.getTime() <= nowMs ? 'Poteka zdaj!' : 'Danes!';
+          el.hidden = false;
+        } else if (days === 1) {
+          el.textContent = 'Jutri!';
+          el.hidden = false;
+        } else if (days <= 14) {
+          el.textContent = days === 2 ? 'Čez 2 dni' : `Čez ${days} dni`;
+          el.hidden = false;
+        }
+      });
     </script>
   </body>
 </html>

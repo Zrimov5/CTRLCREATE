@@ -16,7 +16,8 @@ const offers = [
     title: 'Dogodki in zabava',
     text: 'Koncerti, stand-up, open mic, izleti in Ftrgatev – vsak teden se nekaj dogaja.',
     href: '/dogodki/',
-    color: 'var(--c-zabava)',
+    color: 'var(--kms)',
+    fg: '#fff',
   },
   {
     icon: 'GraduationCap',
@@ -24,6 +25,7 @@ const offers = [
     text: 'Torkova predavanja, KMŠ Tech in delavnice, ki te pripravijo na življenje po faksu.',
     href: '/projekti/',
     color: 'var(--c-znanje)',
+    fg: 'var(--ink)',
   },
   {
     icon: 'HandHeart',
@@ -31,14 +33,34 @@ const offers = [
     text: 'Prostovoljske akcije, brezplačne inštrukcije in ekipa, na katero se lahko zaneseš.',
     href: '/sodeluj/',
     color: 'var(--c-solidarnost)',
+    fg: 'var(--ink)',
   },
   {
     icon: 'Coffee',
     title: 'Pisarna',
     text: 'Coworking in kavarna v centru mesta – tvoj prostor za učenje, delo in druženje.',
     href: '/pisarna/',
-    color: 'var(--c-kultura)',
+    color: 'var(--sun)',
+    fg: 'var(--ink)',
   },
+];
+
+const quickPaths = [
+  { icon: 'CircleCheck', label: 'Preveri pogoje za članstvo', href: '/clanstvo/#preveri' },
+  { icon: 'Calendar', label: 'Kaj se dogaja ta teden?', href: '/dogodki/' },
+  { icon: 'Coffee', label: 'Je Pisarna odprta zdaj?', href: '/pisarna/' },
+  { icon: 'Lightbulb', label: 'Predlagaj svojo idejo', href: '/sodeluj/#ideja' },
+];
+
+const railAccents = [
+  { bg: 'var(--kms)', fg: '#fff' },
+  { bg: 'var(--sun)', fg: 'var(--ink)' },
+  { bg: 'var(--c-znanje)', fg: 'var(--ink)' },
+  { bg: 'var(--c-kultura)', fg: 'var(--ink)' },
+  { bg: 'var(--c-solidarnost)', fg: 'var(--ink)' },
+  { bg: 'var(--c-mednarodno)', fg: 'var(--ink)' },
+  { bg: 'var(--c-sport)', fg: 'var(--ink)' },
+  { bg: 'var(--kms)', fg: '#fff' },
 ];
 ---
 
@@ -47,7 +69,7 @@ const offers = [
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__copy">
-        <span class="sticker hero__sticker">25+ let v Mariboru</span>
+        <span class="sticker sticker--red hero__sticker">25+ let v Mariboru</span>
         <h1>
           Študentski vsakdan.<br />Samo bolj <span class="highlight">ftrgan</span>.
         </h1>
@@ -75,16 +97,35 @@ const offers = [
           <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" fetchpriority="high" decoding="async" />
         </figure>
         <div class="hero__float hero__float--next card" data-next-event>
-          <span class="hero__float-label">Naslednji dogodek</span>
+          <div class="hero__float-top">
+            <span class="hero__float-label">Naslednji dogodek</span>
+            <span class="hero__float-soon" data-next-soon hidden></span>
+          </div>
           <a href={url(`/dogodki/#${sortedEvents[0].id}`)} data-next-link>
             <strong data-next-title>{sortedEvents[0].title}</strong>
           </a>
           <span class="hero__float-meta" data-next-meta>{fmt.date(sortedEvents[0].start)} · {fmt.time(sortedEvents[0].start)}</span>
         </div>
-        <div class="hero__float hero__float--heart" aria-hidden="true">
+        <button type="button" class="hero__float hero__float--heart" data-heart-burst aria-label="Pošlji ljubezen KMŠ-ju">
           <Icon name="Heart" size={34} />
+        </button>
+        <div class="hero__float hero__float--tag" data-heart-tag>pune ftrgana družina</div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="quick-bar" aria-label="Hitri začetek za nove obiskovalce">
+        <span class="quick-bar__label"><Icon name="Sparkles" size={16} /> Prvič tukaj?</span>
+        <div class="quick-bar__links">
+          {
+            quickPaths.map((q) => (
+              <a href={url(q.href)} class="quick-pill">
+                <Icon name={q.icon} size={16} />
+                {q.label}
+              </a>
+            ))
+          }
         </div>
-        <div class="hero__float hero__float--tag">pune ftrgana družina</div>
       </div>
     </div>
   </section>
@@ -119,8 +160,8 @@ const offers = [
       <div class="grid grid-4 offers">
         {
           offers.map((o, i) => (
-            <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; transition-delay:${i * 70}ms`}>
-              <span class="icon-badge" style="background:var(--accent)">
+            <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; --accent-fg:${o.fg}; transition-delay:${i * 70}ms`}>
+              <span class="icon-badge" style="background:var(--accent); color:var(--accent-fg)">
                 <Icon name={o.icon} />
               </span>
               <h3>{o.title}</h3>
@@ -138,9 +179,9 @@ const offers = [
   <!-- ŠTEVILKE -->
   <section class="section--ink stats">
     <div class="container stats__grid">
-      <div class="stat reveal"><strong>25+</strong><span>let delovanja</span></div>
-      <div class="stat reveal"><strong>2×</strong><span>na teden dogodek v Pisarni</span></div>
-      <div class="stat reveal"><strong>8</strong><span>stalnih projektov</span></div>
+      <div class="stat reveal"><strong data-count-to="25" data-count-suffix="+">25+</strong><span>let delovanja v Mariboru</span></div>
+      <div class="stat reveal"><strong data-count-to="2" data-count-suffix="×">2×</strong><span>na teden dogodek v Pisarni</span></div>
+      <div class="stat reveal"><strong data-count-to="8">8</strong><span>stalnih klubskih projektov</span></div>
       <div class="stat reveal"><strong>∞</strong><span>prostora za tvoje ideje</span></div>
     </div>
   </section>
@@ -156,7 +197,10 @@ const offers = [
         <a href={url('/dogodki/')} class="link-arrow">Vsi dogodki <Icon name="ArrowRight" /></a>
       </div>
       <div class="grid grid-3" data-upcoming data-limit="3">
-        {sortedEvents.map((e) => <div class="reveal" data-start={e.end}><EventCard event={e} linkToPage /></div>)}
+        {sortedEvents.map((e) => <div class="reveal" data-start={e.start} data-end={e.end}><EventCard event={e} linkToPage /></div>)}
+      </div>
+      <div class="card upcoming-empty" data-upcoming-empty hidden>
+        <p>Nov program dogodkov je v pripravi! Poglej <a href={url('/dogodki/')}>arhiv in vrhunce leta</a> ali nam <a href={url('/sodeluj/#ideja')}>predlagaj svojo idejo</a>.</p>
       </div>
     </div>
   </section>
@@ -171,15 +215,21 @@ const offers = [
           <p class="eyebrow">Projekti</p>
           <h2>Od Lenta do božične večerje.</h2>
         </div>
-        <a href={url('/projekti/')} class="link-arrow">Vsi projekti <Icon name="ArrowRight" /></a>
+        <div class="rail-controls">
+          <div class="rail-nav" aria-label="Pomik po projektih">
+            <button type="button" class="rail-btn" data-rail-prev aria-label="Prejšnji projekti"><Icon name="ArrowLeft" size={18} /></button>
+            <button type="button" class="rail-btn" data-rail-next aria-label="Naslednji projekti"><Icon name="ArrowRight" size={18} /></button>
+          </div>
+          <a href={url('/projekti/')} class="link-arrow">Vsi projekti <Icon name="ArrowRight" /></a>
+        </div>
       </div>
     </div>
-    <div class="rail" tabindex="0" aria-label="Projekti KMŠ – drsni seznam">
+    <div class="rail" tabindex="0" aria-label="Projekti KMŠ – drsni seznam" data-rail>
       {
-        projects.map((p) => (
+        projects.map((p, i) => (
           <a href={url(`/projekti/#${p.id}`)} class="rail__item card card--hover">
             <span class="chip">{p.area}</span>
-            <span class="icon-badge">
+            <span class="icon-badge" style={`background:${railAccents[i % railAccents.length].bg}; color:${railAccents[i % railAccents.length].fg}`}>
               <Icon name={p.icon} />
             </span>
             <h3>{p.title}</h3>
@@ -187,6 +237,9 @@ const offers = [
           </a>
         ))
       }
+    </div>
+    <div class="container">
+      <div class="rail-bar" aria-hidden="true"><span class="rail-bar__fill" data-rail-fill></span></div>
     </div>
   </section>
 
@@ -247,7 +300,7 @@ const offers = [
   <!-- SODELUJ -->
   <section class="section section--tight">
     <div class="container grid grid-2">
-      <a href={url('/sodeluj/#aktivist')} class="cta-tile card card--hover reveal" style="--bg:var(--c-znanje)">
+      <a href={url('/sodeluj/#aktivist')} class="cta-tile cta-tile--red card card--hover reveal">
         <Icon name="Megaphone" size={40} />
         <h3>Postani aktivist</h3>
         <p>Organiziraj dogodke, fotografiraj, snemaj, oblikuj ali piši. Pridobi izkušnje, reference in prijatelje za vse življenje.</p>
@@ -266,8 +319,12 @@ const offers = [
 <style>
   .hero {
     position: relative;
-    padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px);
+    padding-block: clamp(36px, 6vw, 76px) clamp(40px, 6vw, 76px);
     overflow: hidden;
+    background-image:
+      radial-gradient(circle at 82% 35%, rgba(198, 43, 46, 0.12), transparent 46%),
+      radial-gradient(rgba(198, 43, 46, 0.11) 1.5px, transparent 1.5px);
+    background-size: auto, 26px 26px;
   }
   .hero__inner {
     display: grid;
@@ -316,7 +373,7 @@ const offers = [
     border: var(--border);
     border-radius: 28px;
     overflow: hidden;
-    box-shadow: var(--shadow-lg);
+    box-shadow: 9px 9px 0 var(--kms);
     transform: rotate(2deg);
     aspect-ratio: 4 / 3.4;
     background: var(--ink);
@@ -332,11 +389,35 @@ const offers = [
   .hero__float--next {
     left: -8px;
     bottom: 0;
-    max-width: 290px;
+    max-width: 300px;
     padding: 14px 18px;
+    border-top: 5px solid var(--kms);
     transform: rotate(-3deg);
     display: grid;
-    gap: 2px;
+    gap: 3px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hero__float--next:hover {
+    transform: rotate(-1deg) translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .hero__float-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero__float-soon {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--kms);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hero__float-soon[hidden] {
+    display: none;
   }
   .hero__float--next a {
     text-decoration: none;
@@ -364,15 +445,40 @@ const offers = [
     place-items: center;
     width: 76px;
     height: 76px;
+    padding: 0;
     border: var(--border);
     border-radius: 50%;
     background: var(--kms);
     color: #fff;
     box-shadow: var(--shadow);
+    cursor: pointer;
     animation: beat 2.4s ease-in-out infinite;
+    transition: background-color 0.15s ease;
+  }
+  .hero__float--heart:hover {
+    background: var(--kms-600);
   }
   .hero__float--heart :global(svg) {
     fill: #fff;
+  }
+  :global(.heart-pop) {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    color: var(--kms);
+    font-size: 1.35rem;
+    line-height: 1;
+    animation: heartFly 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  @keyframes heartFly {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(var(--rot));
+    }
   }
   .hero__float--tag {
     left: -6px;
@@ -385,7 +491,68 @@ const offers = [
     font-weight: 800;
     transform: rotate(-6deg);
     box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
+  .hero__float--tag.is-hyped {
+    background: var(--kms);
+    color: #fff;
+    transform: rotate(-3deg) scale(1.06);
+  }
+
+  .quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: clamp(28px, 4vw, 48px);
+    padding: 12px 16px;
+    border: var(--border);
+    border-radius: 20px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .quick-bar__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--kms);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .quick-bar__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+  }
+  .quick-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--cream);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .quick-pill :global(svg) {
+    color: var(--kms);
+    flex-shrink: 0;
+  }
+  .quick-pill:hover {
+    background: var(--kms-50);
+    color: var(--kms-600);
+    transform: translateY(-2px);
+  }
+
   @keyframes beat {
     0%,
     100% {
@@ -403,8 +570,8 @@ const offers = [
   }
 
   .marquee {
-    background: var(--ink);
-    color: var(--cream);
+    background: var(--kms);
+    color: #fff;
     border-block: var(--border);
     overflow: hidden;
     padding-block: 18px;
@@ -412,7 +579,10 @@ const offers = [
   .marquee__track {
     display: flex;
     width: max-content;
-    animation: marquee 40s linear infinite;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
   }
   .marquee__item {
     display: inline-flex;
@@ -426,8 +596,8 @@ const offers = [
     white-space: nowrap;
   }
   .marquee__item :global(svg) {
-    color: var(--kms);
-    fill: var(--kms);
+    color: var(--sun);
+    fill: var(--sun);
   }
   @keyframes marquee {
     to {
@@ -460,18 +630,23 @@ const offers = [
   }
 
   .stats {
-    padding-block: clamp(40px, 6vw, 64px);
+    padding-block: clamp(44px, 6vw, 68px);
+    background-image: radial-gradient(rgba(198, 43, 46, 0.22) 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
   }
   .stats__grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
+    gap: 18px;
   }
   .stat {
     display: grid;
-    gap: 4px;
-    padding-left: 18px;
-    border-left: 3px solid var(--kms);
+    gap: 6px;
+    padding: 20px 22px;
+    border: 2px solid rgba(251, 245, 236, 0.16);
+    border-left: 5px solid var(--kms);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
   }
   .stat strong {
     font-family: var(--font-display);
@@ -479,8 +654,23 @@ const offers = [
     line-height: 1;
     color: var(--sun);
   }
+  .stat:nth-child(odd) strong {
+    color: var(--kms-400);
+  }
   .stat span {
-    opacity: 0.85;
+    opacity: 0.88;
+    font-size: 0.96rem;
+  }
+  .upcoming-empty {
+    text-align: center;
+    padding: 32px;
+    background: var(--kms-50);
+  }
+  .upcoming-empty[hidden] {
+    display: none;
+  }
+  .upcoming-empty p {
+    margin: 0;
   }
   @media (max-width: 760px) {
     .stats__grid {
@@ -488,6 +678,38 @@ const offers = [
     }
   }
 
+  .rail-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .rail-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .rail-btn {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .rail-btn:hover:not(:disabled) {
+    background: var(--kms);
+    color: #fff;
+    transform: translate(-1px, -1px);
+  }
+  .rail-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    box-shadow: none;
+  }
   .rail {
     display: grid;
     grid-auto-flow: column;
@@ -495,9 +717,30 @@ const offers = [
     gap: 20px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
     padding: 8px max(var(--gutter), calc((100vw - var(--max)) / 2)) 20px;
     scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2));
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--cream-2);
+    border: 1.5px solid var(--ink);
+    overflow: hidden;
+    margin-top: 6px;
+    max-width: 240px;
+  }
+  .rail-bar__fill {
+    display: block;
+    height: 100%;
+    width: 30%;
+    background: var(--kms);
+    border-radius: 999px;
+    transition: width 0.15s ease, transform 0.15s ease;
   }
   .rail__item {
     scroll-snap-align: start;
@@ -585,6 +828,18 @@ const offers = [
     text-decoration: none;
     padding: clamp(24px, 4vw, 40px);
   }
+  .cta-tile--red {
+    background: var(--kms);
+    color: #fff;
+  }
+  .cta-tile--red h3,
+  .cta-tile--red p,
+  .cta-tile--red .link-arrow {
+    color: #fff;
+  }
+  .cta-tile--red:hover .link-arrow {
+    color: var(--sun);
+  }
   .cta-tile h3 {
     font-size: clamp(1.6rem, 3vw, 2.2rem);
     margin-top: 10px;
@@ -624,8 +879,8 @@ const offers = [
     const now = Date.now();
     let shown = 0;
     let first: HTMLElement | null = null;
-    wrap.querySelectorAll<HTMLElement>('[data-start]').forEach((el) => {
-      const upcoming = new Date(el.dataset.start!).getTime() > now;
+    wrap.querySelectorAll<HTMLElement>('[data-end]').forEach((el) => {
+      const upcoming = new Date(el.dataset.end!).getTime() > now;
       const show = upcoming && shown < limit;
       el.hidden = !show;
       if (show) {
@@ -633,15 +888,112 @@ const offers = [
         first ??= el;
       }
     });
+    const emptyEl = document.querySelector<HTMLElement>('[data-upcoming-empty]');
+    if (emptyEl) emptyEl.hidden = shown > 0;
+
     // Posodobi plavajočo kartico "Naslednji dogodek" v heroju.
     const next = first?.querySelector('article');
-    const card = document.querySelector('[data-next-event]');
-    if (card && next) {
+    const card = document.querySelector<HTMLElement>('[data-next-event]');
+    if (card && next && first) {
       const link = next.querySelector('a');
       card.querySelector('[data-next-title]')!.textContent = link?.textContent ?? '';
       card.querySelector<HTMLAnchorElement>('[data-next-link]')!.href = link?.getAttribute('href') ?? '#';
       const meta = next.querySelectorAll('.ev__meta li');
-      card.querySelector('[data-next-meta]')!.textContent = `${meta[0]?.textContent?.replace('Datum:', '').trim()} · ${meta[1]?.textContent?.split('–')[0].trim()}`;
+      const dateStr = (meta[0]?.textContent?.replace('Datum:', '').trim() ?? '').replace(/^./, (c) => c.toUpperCase());
+      const timeStr = meta[1]?.textContent?.split('–')[0].trim() ?? '';
+      card.querySelector('[data-next-meta]')!.textContent = `${dateStr} · ${timeStr}`;
+
+      const soonEl = card.querySelector<HTMLElement>('[data-next-soon]');
+      const start = new Date(first.dataset.start!);
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const evDay = new Date(start);
+      evDay.setHours(0, 0, 0, 0);
+      const days = Math.round((evDay.getTime() - todayStart.getTime()) / 86_400_000);
+      if (soonEl && days >= 0 && days <= 14) {
+        soonEl.textContent = days === 0 ? 'Danes!' : days === 1 ? 'Jutri!' : `Čez ${days} dni`;
+        soonEl.hidden = false;
+      }
+    } else if (card && shown === 0) {
+      card.hidden = true;
     }
   });
+
+  // Igriv srček v heroju: ob kliku spusti nekaj rdečih srčkov.
+  const heartBtn = document.querySelector<HTMLButtonElement>('[data-heart-burst]');
+  const heartTag = document.querySelector<HTMLElement>('[data-heart-tag]');
+  let taps = 0;
+  const tagLines = ['pune ftrgana družina', 'mariborska energija ♥', 'vidimo se v Pisarni!', 'pune ftrgano!'];
+  heartBtn?.addEventListener('click', () => {
+    taps++;
+    if (heartTag) {
+      heartTag.textContent = tagLines[taps % tagLines.length];
+      heartTag.classList.add('is-hyped');
+      setTimeout(() => heartTag.classList.remove('is-hyped'), 900);
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = heartBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 7; i++) {
+      const s = document.createElement('span');
+      s.className = 'heart-pop';
+      s.textContent = '♥';
+      s.style.left = `${cx}px`;
+      s.style.top = `${cy}px`;
+      s.style.setProperty('--dx', `${(Math.random() - 0.5) * 140}px`);
+      s.style.setProperty('--dy', `${-45 - Math.random() * 85}px`);
+      s.style.setProperty('--rot', `${(Math.random() - 0.5) * 50}deg`);
+      document.body.append(s);
+      setTimeout(() => s.remove(), 900);
+    }
+  });
+
+  // Animacija števcev v pasu s številkami.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const statIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          const target = Number(el.dataset.countTo);
+          const suffix = el.dataset.countSuffix || '';
+          const duration = 700;
+          const t0 = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = `${Math.max(1, Math.round(eased * target))}${suffix}`;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+          statIo.unobserve(el);
+        });
+      },
+      { threshold: 0.4 },
+    );
+    document.querySelectorAll<HTMLElement>('[data-count-to]').forEach((el) => statIo.observe(el));
+  }
+
+  // Navigacija za drsni seznam projektov.
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-rail-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-rail-next]');
+  const fill = document.querySelector<HTMLElement>('[data-rail-fill]');
+  if (rail) {
+    const syncRail = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (prevBtn) prevBtn.disabled = rail.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = rail.scrollLeft >= max - 4;
+      if (fill && max > 0) {
+        const pct = Math.min(1, Math.max(0, rail.scrollLeft / max));
+        fill.style.width = `${22 + pct * 78}%`;
+      }
+    };
+    prevBtn?.addEventListener('click', () => rail.scrollBy({ left: -340, behavior: 'smooth' }));
+    nextBtn?.addEventListener('click', () => rail.scrollBy({ left: 340, behavior: 'smooth' }));
+    rail.addEventListener('scroll', syncRail, { passive: true });
+    window.addEventListener('resize', syncRail, { passive: true });
+    syncRail();
+  }
 </script>

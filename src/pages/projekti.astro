@@ -6,7 +6,15 @@ import JoinBanner from '../components/JoinBanner.astro';
 import { projects } from '../data/content';
 import { url } from '../lib/utils';
 
-const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(--c-mednarodno)', 'var(--c-solidarnost)', 'var(--c-sport)'];
+const accents = [
+  { bg: 'var(--kms)', fg: '#fff' },
+  { bg: 'var(--sun)', fg: 'var(--ink)' },
+  { bg: 'var(--c-znanje)', fg: 'var(--ink)' },
+  { bg: 'var(--c-mednarodno)', fg: 'var(--ink)' },
+  { bg: 'var(--c-solidarnost)', fg: 'var(--ink)' },
+  { bg: 'var(--c-kultura)', fg: 'var(--ink)' },
+];
+const areas = [...new Set(projects.map((p) => p.area))];
 ---
 
 <Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
@@ -17,35 +25,53 @@ const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(
   />
 
   <section class="section section--tight">
-    <div class="container projects">
-      {
-        projects.map((p, i) => (
-          <article class="project card reveal" id={p.id} style={`--accent:${accents[i % accents.length]}`}>
-            <div class="project__side">
-              <span class="icon-badge project__icon">
-                <Icon name={p.icon} size={30} />
-              </span>
-              <span class="chip">{p.area}</span>
-            </div>
-            <div class="project__main">
-              <h2>{p.title}</h2>
-              <p>{p.text}</p>
-              <ul class="project__bullets">
-                {p.bullets.map((b) => (
-                  <li>
-                    <Icon name="Check" size={18} /> {b}
-                  </li>
-                ))}
-              </ul>
-              {p.cta && (
-                <a href={url(p.cta.href)} class="link-arrow">
-                  {p.cta.label} <Icon name="ArrowRight" />
-                </a>
-              )}
-            </div>
-          </article>
-        ))
-      }
+    <div class="container">
+      <div class="proj-filter" role="group" aria-label="Filtriraj projekte po področju">
+        <button type="button" class="fchip" aria-pressed="true" data-area="all">Vsi projekti ({projects.length})</button>
+        {
+          areas.map((a) => (
+            <button type="button" class="fchip" aria-pressed="false" data-area={a}>
+              {a}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="projects">
+        {
+          projects.map((p, i) => (
+            <article
+              class="project card card--hover reveal"
+              id={p.id}
+              data-proj-area={p.area}
+              style={`--accent:${accents[i % accents.length].bg}; --accent-fg:${accents[i % accents.length].fg}`}
+            >
+              <div class="project__side">
+                <span class="icon-badge project__icon">
+                  <Icon name={p.icon} size={30} />
+                </span>
+                <span class="chip">{p.area}</span>
+              </div>
+              <div class="project__main">
+                <h2>{p.title}</h2>
+                <p>{p.text}</p>
+                <ul class="project__bullets">
+                  {p.bullets.map((b) => (
+                    <li>
+                      <Icon name="Check" size={18} /> {b}
+                    </li>
+                  ))}
+                </ul>
+                {p.cta && (
+                  <a href={url(p.cta.href)} class="link-arrow">
+                    {p.cta.label} <Icon name="ArrowRight" />
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
     </div>
   </section>
 
@@ -66,10 +92,40 @@ const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(
 </Base>
 
 <style>
+  .proj-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .fchip {
+    padding: 8px 14px;
+    min-height: 40px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .fchip:hover {
+    background: var(--kms-50);
+  }
+  .fchip[aria-pressed='true'] {
+    background: var(--kms);
+    color: #fff;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
   .projects {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(18px, 2.4vw, 28px);
+  }
+  .project[hidden] {
+    display: none;
   }
   .project {
     display: grid;
@@ -91,6 +147,7 @@ const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(
     height: 68px;
     border-radius: 20px;
     background: var(--accent);
+    color: var(--accent-fg);
   }
   .project h2 {
     font-size: clamp(1.5rem, 2.6vw, 2rem);
@@ -152,3 +209,18 @@ const accents = ['var(--c-kultura)', 'var(--c-zabava)', 'var(--c-znanje)', 'var(
     }
   }
 </style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.proj-filter .fchip')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-proj-area]')];
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      const area = c.dataset.area;
+      cards.forEach((card) => {
+        card.hidden = area !== 'all' && card.dataset.projArea !== area;
+        if (!card.hidden) card.classList.add('is-in');
+      });
+    }),
+  );
+</script>

@@ -64,7 +64,7 @@ const eventData = sorted.map((e) => ({
               <h2 class="month__title">{month}</h2>
               <div class="grid grid-2">
                 {list.map((e) => (
-                  <div data-ev-wrap data-cat={e.category} data-members={e.membersOnly ? '1' : '0'} data-end={e.end} data-text={`${e.title} ${e.excerpt} ${e.location}`.toLowerCase()}>
+                  <div data-ev-wrap data-cat={e.category} data-members={e.membersOnly ? '1' : '0'} data-end={e.end} data-text={`${e.title} ${e.excerpt} ${e.location} ${categories[e.category].label}`}>
                     <EventCard event={e} />
                   </div>
                 ))}
@@ -78,6 +78,7 @@ const eventData = sorted.map((e) => ({
         <Icon name="CalendarX" size={40} />
         <h3>Ni dogodkov, ki bi ustrezali filtru.</h3>
         <p>Pogrešaš kaj? <a href={url('/sodeluj/#ideja')}>Predlagaj svoj dogodek</a> – morda ga organiziramo skupaj.</p>
+        <button type="button" class="btn btn--primary btn--sm" data-ev-reset>Pokaži vse dogodke</button>
       </div>
     </div>
   </section>
@@ -124,9 +125,11 @@ const eventData = sorted.map((e) => ({
       </ul>
       <p data-evm-desc></p>
       <p class="ev-modal__signup" data-evm-signup hidden><Icon name="Info" size={18} /> <span></span></p>
+      <p class="ev-modal__signup ev-modal__past" data-evm-past hidden><Icon name="CalendarX" size={18} /> <span>Ta dogodek je že minil. Poglej, kaj prihaja v napovedniku.</span></p>
       <div class="ev-modal__actions">
-        <button type="button" class="btn btn--primary" data-evm-ics><Icon name="CalendarPlus" /> Dodaj v koledar</button>
-        <button type="button" class="btn" data-evm-share><Icon name="Share2" /> <span>Deli dogodek</span></button>
+        <a class="btn btn--primary" href="#" target="_blank" rel="noopener" data-evm-gcal><Icon name="CalendarPlus" /> Google Koledar</a>
+        <button type="button" class="btn" data-evm-ics><Icon name="Download" /> Prenesi .ics</button>
+        <button type="button" class="btn" data-evm-share><Icon name="Share2" /> <span>Deli</span></button>
       </div>
     </div>
   </dialog>
@@ -191,12 +194,13 @@ const eventData = sorted.map((e) => ({
     background: var(--cat, var(--cream-2));
   }
   .fchip[aria-pressed='true'] {
-    background: var(--cat, var(--ink));
+    background: var(--cat, var(--kms));
     color: var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
   }
   .fchip[data-cat='all'][aria-pressed='true'] {
-    color: var(--cream);
+    background: var(--kms);
+    color: #fff;
   }
   .filters__members {
     font-weight: 600;
@@ -227,9 +231,10 @@ const eventData = sorted.map((e) => ({
   .month__title::after {
     content: '';
     flex: 1;
-    height: 2px;
-    background: var(--ink);
-    opacity: 0.15;
+    height: 3px;
+    background: var(--kms);
+    opacity: 0.35;
+    border-radius: 2px;
   }
   .empty {
     text-align: center;
@@ -258,7 +263,9 @@ const eventData = sorted.map((e) => ({
     align-items: flex-start;
   }
   .hl-list .chip {
-    background: var(--sun);
+    background: var(--kms);
+    color: #fff;
+    border-color: var(--cream);
     min-width: 76px;
     justify-content: center;
   }
@@ -361,8 +368,12 @@ const eventData = sorted.map((e) => ({
     font-weight: 600;
     font-size: 0.95rem;
   }
-  .ev-modal__signup[hidden] {
+  .ev-modal__signup[hidden],
+  .ev-modal__actions [hidden] {
     display: none;
+  }
+  .ev-modal__past {
+    background: var(--cream-2);
   }
   .ev-modal__actions {
     display: flex;
@@ -373,7 +384,7 @@ const eventData = sorted.map((e) => ({
 </style>
 
 <script>
-  import { downloadIcs } from '../scripts/ics';
+  import { downloadIcs, buildGoogleCalendarUrl } from '../scripts/ics';
 
   type Ev = {
     id: string;
@@ -405,15 +416,24 @@ const eventData = sorted.map((e) => ({
 
   const plural = (n: number) => (n === 1 ? 'dogodek' : n === 2 ? 'dogodka' : n === 3 || n === 4 ? 'dogodki' : 'dogodkov');
 
+  // Iskanje ne loči šumnikov: "instrukcije" najde "inštrukcije".
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  const texts = new Map(wraps.map((w) => [w, norm(w.dataset.text ?? '')]));
+
   function apply() {
-    const q = search.value.trim().toLowerCase();
+    const q = norm(search.value.trim());
     let n = 0;
     wraps.forEach((w) => {
       const show =
         new Date(w.dataset.end!).getTime() > now &&
         (cat === 'all' || w.dataset.cat === cat) &&
         (!members.checked || w.dataset.members === '1') &&
-        (!q || w.dataset.text!.includes(q));
+        (!q || texts.get(w)!.includes(q));
       w.hidden = !show;
       if (show) n++;
     });
@@ -433,6 +453,14 @@ const eventData = sorted.map((e) => ({
   );
   search.addEventListener('input', apply);
   members.addEventListener('change', apply);
+  document.querySelector('[data-ev-reset]')?.addEventListener('click', () => {
+    cat = 'all';
+    search.value = '';
+    members.checked = false;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === 'all')));
+    apply();
+    search.focus();
+  });
   apply();
 
   // ---------- modal ----------
@@ -457,7 +485,13 @@ const eventData = sorted.map((e) => ({
     const signup = $('[data-evm-signup]');
     signup.hidden = !e.signup;
     signup.querySelector('span')!.textContent = e.signup ?? '';
-    $('[data-evm-share] span').textContent = 'Deli dogodek';
+    $('[data-evm-share] span').textContent = 'Deli';
+    const past = new Date(e.end).getTime() <= Date.now();
+    $('[data-evm-past]').hidden = !past;
+    $('[data-evm-ics]').hidden = past;
+    const gcal = modal.querySelector<HTMLAnchorElement>('[data-evm-gcal]')!;
+    gcal.hidden = past;
+    gcal.href = buildGoogleCalendarUrl(e);
     if (!modal.open) modal.showModal();
     if (!fromHash) history.replaceState(null, '', `#${id}`);
   }
@@ -496,10 +530,25 @@ const eventData = sorted.map((e) => ({
     }
   });
 
-  // Globoka povezava (#id-dogodka) odpre podrobnosti.
-  const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash && byId.has(hash)) {
-    document.getElementById(hash)?.scrollIntoView({ block: 'center' });
+  // Globoka povezava (#id-dogodka) odpre podrobnosti – ob nalaganju strani in ob
+  // spremembi hasha na isti strani (npr. izbira dogodka v iskalniku Ctrl+K).
+  function openFromHash() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (!hash || !byId.has(hash)) return;
+    const card = document.getElementById(hash);
+    card?.scrollIntoView({ block: 'center' });
+    opener = card?.querySelector<HTMLElement>('[data-event-open]') ?? null;
     openEvent(hash, true);
   }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+
+  // Lepljiva vrstica s filtri ne sme prekriti elementa, ki dobi fokus s tipkovnico.
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  document.querySelector('[data-ev-list]')!.addEventListener('focusin', (e) => {
+    if (getComputedStyle(filters).position !== 'sticky') return;
+    const covered = filters.getBoundingClientRect().bottom + 12;
+    const top = (e.target as HTMLElement).closest('article')?.getBoundingClientRect().top ?? covered;
+    if (top < covered) window.scrollBy({ top: top - covered, behavior: 'instant' });
+  });
 </script>

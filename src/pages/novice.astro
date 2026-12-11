@@ -23,6 +23,7 @@ const [featured, ...rest] = news;
         target={isExternal(featured.href) ? '_blank' : undefined}
         rel={isExternal(featured.href) ? 'noopener' : undefined}
         class="featured card card--hover"
+        data-featured-tag={featured.tag}
       >
         <div class="featured__badge"><Icon name="Megaphone" size={36} /></div>
         <div>
@@ -37,8 +38,14 @@ const [featured, ...rest] = news;
       </a>
 
       <div class="news-filter" role="group" aria-label="Filtriraj novice">
-        <button type="button" class="fchip" aria-pressed="true" data-tag="all">Vse</button>
-        {tags.map((t) => <button type="button" class="fchip" aria-pressed="false" data-tag={t}>{t}</button>)}
+        <button type="button" class="fchip" aria-pressed="true" data-tag="all">Vse ({news.length})</button>
+        {
+          tags.map((t) => (
+            <button type="button" class="fchip" aria-pressed="false" data-tag={t}>
+              {t} ({news.filter((n) => n.tag === t).length})
+            </button>
+          ))
+        }
       </div>
 
       <ul class="news-list">
@@ -149,10 +156,18 @@ const [featured, ...rest] = news;
     font-weight: 700;
     cursor: pointer;
     color: var(--ink);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .fchip:hover {
+    background: var(--kms-50);
   }
   .fchip[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--cream);
+    background: var(--kms);
+    color: #fff;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .featured[hidden] {
+    display: none;
   }
 
   .news-list {
@@ -228,10 +243,13 @@ const [featured, ...rest] = news;
 <script>
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.news-filter .fchip')];
   const rows = [...document.querySelectorAll<HTMLElement>('.news-list li')];
+  const featured = document.querySelector<HTMLElement>('[data-featured-tag]');
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      rows.forEach((r) => (r.hidden = c.dataset.tag !== 'all' && r.dataset.tag !== c.dataset.tag));
+      const tag = c.dataset.tag;
+      if (featured) featured.hidden = tag !== 'all' && featured.dataset.featuredTag !== tag;
+      rows.forEach((r) => (r.hidden = tag !== 'all' && r.dataset.tag !== tag));
     }),
   );
 </script>

@@ -7,6 +7,8 @@
 :root {
   --kms: #c62b2e;
   --kms-600: #a11f23;
+  --kms-400: #ef4b4e;
+  --kms-100: #fad6d3;
   --kms-50: #fdecea;
   --ink: #17120f;
   --ink-2: #3a322e;
@@ -31,11 +33,14 @@
   --border: 2px solid var(--ink);
   --shadow: 4px 4px 0 var(--ink);
   --shadow-lg: 7px 7px 0 var(--ink);
+  --shadow-red: 4px 4px 0 var(--kms);
+  --shadow-red-lg: 7px 7px 0 var(--kms);
   --gutter: clamp(16px, 4vw, 32px);
   --max: 1200px;
   --header-h: 72px;
 
   color-scheme: light;
+  accent-color: var(--kms);
 }
 
 *,
@@ -111,9 +116,22 @@ p {
   border-radius: 6px;
 }
 
+/* Na rdečih in temnih površinah rdeč obroč ni viden – tam uporabimo belega. */
+.section--red :focus-visible,
+.section--ink :focus-visible,
+.join__card :focus-visible {
+  outline-color: #fff;
+}
+
+/* Bele vnosne površine znotraj rdečih/temnih sekcij (obrazci, kartice) ohranijo rdeč obroč. */
+.section--red .card :focus-visible,
+.section--ink .card :focus-visible {
+  outline-color: var(--kms);
+}
+
 ::selection {
-  background: var(--sun);
-  color: var(--ink);
+  background: var(--kms);
+  color: #fff;
 }
 
 .sr-only {
@@ -280,6 +298,9 @@ p {
   border-radius: 4px;
   transform: rotate(-1.2deg);
 }
+.highlight--red::after {
+  background: var(--kms-100);
+}
 
 .text-red {
   color: var(--kms);
@@ -334,6 +355,9 @@ p {
   --btn-bg: var(--kms);
   --btn-fg: #fff;
 }
+.btn--primary:hover {
+  --btn-bg: var(--kms-600);
+}
 
 .btn--sun {
   --btn-bg: var(--sun);
@@ -342,6 +366,9 @@ p {
 .btn--ink {
   --btn-bg: var(--ink);
   --btn-fg: #fff;
+}
+.btn--ink:hover {
+  --btn-bg: var(--kms);
 }
 
 .btn--sm {
@@ -371,6 +398,15 @@ p {
   text-decoration: none;
   border-bottom: 2px solid currentColor;
   padding-bottom: 2px;
+  transition: color 0.15s ease;
+}
+.link-arrow:hover {
+  color: var(--kms);
+}
+.section--red .link-arrow:hover,
+.section--ink .link-arrow:hover,
+.join__card .link-arrow:hover {
+  color: var(--sun);
 }
 .link-arrow svg {
   width: 18px;
@@ -423,6 +459,17 @@ p {
   height: 14px;
 }
 
+.chip--red {
+  background: var(--kms);
+  color: #fff;
+}
+
+.chip--rose {
+  background: var(--kms-50);
+  color: var(--kms-600);
+  border-color: var(--kms);
+}
+
 .icon-badge {
   display: grid;
   place-items: center;
@@ -433,6 +480,10 @@ p {
   background: var(--sun);
   color: var(--ink);
   flex-shrink: 0;
+}
+.icon-badge--red {
+  background: var(--kms);
+  color: #fff;
 }
 .icon-badge svg {
   width: 26px;
@@ -451,6 +502,10 @@ p {
   font-size: 0.95rem;
   box-shadow: 3px 3px 0 var(--ink);
   transform: rotate(-4deg);
+}
+.sticker--red {
+  background: var(--kms);
+  color: #fff;
 }
 
 /* ---------- forms ---------- */
@@ -490,7 +545,8 @@ p {
 .select:focus,
 .textarea:focus {
   outline: none;
-  box-shadow: 0 0 0 4px var(--sun);
+  border-color: var(--kms);
+  box-shadow: 0 0 0 4px var(--kms-100);
 }
 
 .input[aria-invalid='true'],

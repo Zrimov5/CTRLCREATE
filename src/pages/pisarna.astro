@@ -7,11 +7,11 @@ import { site, photos, pisarnaHours } from '../data/site';
 import { url } from '../lib/utils';
 
 const week = [
-  { d: 'Pon', t: 'Coworking', i: 'Laptop' },
-  { d: 'Tor', t: 'Torkovo predavanje', i: 'Presentation', hot: true },
-  { d: 'Sre', t: 'Coworking', i: 'Laptop' },
-  { d: 'Čet', t: 'Coworking', i: 'Laptop' },
-  { d: 'Pet', t: 'Petkov koncert', i: 'Guitar', hot: true },
+  { d: 'Pon', day: 1, t: 'Coworking', i: 'Laptop' },
+  { d: 'Tor', day: 2, t: 'Torkovo predavanje', i: 'Presentation', hot: true },
+  { d: 'Sre', day: 3, t: 'Coworking', i: 'Laptop' },
+  { d: 'Čet', day: 4, t: 'Coworking', i: 'Laptop' },
+  { d: 'Pet', day: 5, t: 'Petkov koncert', i: 'Guitar', hot: true },
 ];
 const features = [
   { i: 'Laptop', t: 'Coworking v centru', d: 'Mize, Wi-Fi in mir za učenje ali delo na projektih – v središču Maribora.' },
@@ -37,9 +37,9 @@ const features = [
     <div class="container">
       <div class="grid grid-4">
         {
-          features.map((f) => (
+          features.map((f, i) => (
             <div class="feat reveal">
-              <span class="icon-badge">
+              <span class:list={['icon-badge', { 'icon-badge--red': i % 2 === 0 }]}>
                 <Icon name={f.i} />
               </span>
               <h3>{f.t}</h3>
@@ -63,8 +63,11 @@ const features = [
       <ol class="week reveal">
         {
           week.map((w) => (
-            <li class:list={['day', { 'day--hot': w.hot }]}>
-              <span class="day__d">{w.d}</span>
+            <li class:list={['day', { 'day--hot': w.hot }]} data-weekday={w.day}>
+              <div class="day__head">
+                <span class="day__d">{w.d}</span>
+                <span class="day__today" data-today-pill hidden>Danes</span>
+              </div>
               <Icon name={w.i} size={28} />
               <span class="day__t">{w.t}</span>
             </li>
@@ -86,7 +89,7 @@ const features = [
         <dl class="hours">
           {
             pisarnaHours.map((h) => (
-              <div>
+              <div data-hours-days={h.days.join(',')}>
                 <dt>{h.label}</dt>
                 <dd>{h.slots.length ? h.slots.map((s) => s.join('–')).join(' in ') : 'zaprto'}</dd>
               </div>
@@ -109,7 +112,7 @@ const features = [
     border: var(--border);
     border-radius: 26px;
     overflow: hidden;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-red-lg);
     transform: rotate(-2deg);
   }
   .hero-ph img {
@@ -154,6 +157,32 @@ const features = [
     color: var(--ink);
     transform: rotate(1.5deg);
   }
+  .day__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+  }
+  .day__today {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--sun);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .day__today[hidden] {
+    display: none;
+  }
+  .day.is-today {
+    box-shadow: 0 0 0 3px var(--kms), var(--shadow);
+  }
+  .day--hot.is-today {
+    box-shadow: 0 0 0 3px var(--sun), var(--shadow-lg);
+  }
   .day__d {
     font-family: var(--font-display);
     font-weight: 800;
@@ -170,8 +199,13 @@ const features = [
     }
     .day {
       min-height: 0;
-      grid-template-columns: 70px auto 1fr;
+      grid-template-columns: minmax(76px, auto) auto 1fr;
       align-items: center;
+    }
+    .day__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
     }
     .day__t {
       align-self: center;
@@ -212,8 +246,15 @@ const features = [
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 0;
+    padding: 9px 10px;
+    border-radius: 10px;
     border-bottom: 1px dashed #d8ccbb;
+  }
+  .hours div.is-today {
+    background: var(--kms-50);
+    border-bottom-color: transparent;
+    color: var(--kms-600);
+    font-weight: 700;
   }
   .hours dd {
     margin: 0;
@@ -236,3 +277,21 @@ const features = [
     }
   }
 </style>
+
+<script>
+  const today = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Ljubljana', weekday: 'short' })
+      .format(new Date())
+      .replace(/Sun|Mon|Tue|Wed|Thu|Fri|Sat/, (d) => String(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d))),
+  );
+  document.querySelectorAll<HTMLElement>('[data-weekday]').forEach((el) => {
+    if (Number(el.dataset.weekday) === today) {
+      el.classList.add('is-today');
+      const pill = el.querySelector<HTMLElement>('[data-today-pill]');
+      if (pill) pill.hidden = false;
+    }
+  });
+  document.querySelectorAll<HTMLElement>('[data-hours-days]').forEach((row) => {
+    if (row.dataset.hoursDays!.split(',').map(Number).includes(today)) row.classList.add('is-today');
+  });
+</script>

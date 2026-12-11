@@ -20,17 +20,25 @@ import { url } from '../lib/utils';
       </a>
       <a href="#preveri" class="btn btn--lg">Ali ustrezam pogojem?</a>
     </div>
-    <div slot="aside" class="member-card" aria-hidden="true">
-      <div class="member-card__top">
-        <img src={site.logo} alt="" width="110" height="73" />
-        <span>ČLANSKA IZKAZNICA</span>
+    <div slot="aside" class="member-showcase">
+      <div class="member-card" data-member-card>
+        <div class="member-card__shine" aria-hidden="true"></div>
+        <div class="member-card__top">
+          <img src={site.logo} alt="" width="110" height="73" />
+          <span>ČLANSKA IZKAZNICA</span>
+        </div>
+        <div class="member-card__name" data-card-name>Tvoje Ime</div>
+        <div class="member-card__row">
+          <span>Član od<br /><strong>danes</strong></span>
+          <span>Status<br /><strong data-card-status>pune ftrgan</strong></span>
+        </div>
+        <span class="member-card__heart" aria-hidden="true"><Icon name="Heart" size={30} /></span>
       </div>
-      <div class="member-card__name">Tvoje Ime</div>
-      <div class="member-card__row">
-        <span>Član od<br /><strong>danes</strong></span>
-        <span>Status<br /><strong>pune ftrgan</strong></span>
-      </div>
-      <span class="member-card__heart"><Icon name="Heart" size={30} /></span>
+      <label class="card-try">
+        <span class="sr-only">Vpiši svoje ime za predogled članske izkaznice</span>
+        <Icon name="Sparkles" size={16} />
+        <input type="text" maxlength="24" placeholder="Vpiši svoje ime na izkaznico …" data-card-input autocomplete="off" />
+      </label>
     </div>
   </PageHero>
 
@@ -81,8 +89,8 @@ import { url } from '../lib/utils';
       <div class="grid grid-3">
         {
           benefits.map((b, i) => (
-            <div class="benefit card reveal" style={`transition-delay:${(i % 3) * 70}ms`}>
-              <span class="icon-badge">
+            <div class="benefit card card--hover reveal" style={`transition-delay:${(i % 3) * 70}ms`}>
+              <span class:list={['icon-badge', { 'icon-badge--red': i % 3 === 0 }]}>
                 <Icon name={b.icon} />
               </span>
               <h3>{b.title}</h3>
@@ -170,7 +178,7 @@ import { url } from '../lib/utils';
   </section>
 
   <!-- FAQ -->
-  <section class="section">
+  <section class="section" id="faq">
     <div class="container faq-wrap">
       <div class="reveal">
         <p class="eyebrow">Pogosta vprašanja</p>
@@ -208,27 +216,65 @@ import { url } from '../lib/utils';
     box-shadow: none;
   }
 
-  .member-card {
-    position: relative;
+  .member-showcase {
+    display: grid;
+    gap: 16px;
     max-width: 400px;
     margin-inline: auto;
+    perspective: 900px;
+  }
+  .member-card {
+    position: relative;
+    width: 100%;
     aspect-ratio: 1.586;
     padding: 24px;
     border: var(--border);
     border-radius: 22px;
-    background: linear-gradient(135deg, #1d1714 0%, #3a2a24 100%);
+    background: linear-gradient(135deg, #1d1714 0%, #3a2a24 62%, #591c1e 100%);
     color: var(--cream);
     box-shadow: 8px 8px 0 var(--ink);
-    transform: rotate(-5deg);
+    transform: rotate(-4deg);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    animation: float 6s ease-in-out infinite;
+    overflow: hidden;
+    transition: transform 0.18s ease-out;
+    will-change: transform;
   }
-  @keyframes float {
-    50% {
-      transform: rotate(-3deg) translateY(-8px);
-    }
+  .member-card__shine {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, 0.2), transparent 58%);
+    pointer-events: none;
+  }
+  .card-try {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: var(--border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .card-try :global(svg) {
+    color: var(--kms);
+    flex-shrink: 0;
+  }
+  .card-try input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .card-try:focus-within {
+    box-shadow: 0 0 0 3px var(--sun), 3px 3px 0 var(--ink);
   }
   .member-card__top {
     display: flex;
@@ -317,8 +363,8 @@ import { url } from '../lib/utils';
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: var(--ink);
-    color: var(--cream);
+    background: var(--kms);
+    color: #fff;
     font-size: 0.95rem;
   }
   .quiz__opts {
@@ -341,15 +387,15 @@ import { url } from '../lib/utils';
     font-weight: 700;
     cursor: pointer;
     background: var(--paper);
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
   .opt span:hover {
-    background: var(--cream-2);
+    background: var(--kms-50);
   }
   .opt input:checked + span {
-    background: var(--ink);
-    color: var(--cream);
-    box-shadow: 3px 3px 0 var(--kms);
+    background: var(--kms);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--ink);
   }
   .opt input:focus-visible + span {
     outline: 3px solid var(--kms);
@@ -534,12 +580,42 @@ import { url } from '../lib/utils';
 </style>
 
 <script define:vars={{ JOIN_URL, skis: site.partners[0].href, email: site.email }}>
+  // Interaktivna članska izkaznica (3D nagib + vnos imena v živo).
+  const card = document.querySelector('[data-member-card]');
+  const cardName = document.querySelector('[data-card-name]');
+  const cardStatus = document.querySelector('[data-card-status]');
+  const cardInput = document.querySelector('[data-card-input]');
+
+  cardInput?.addEventListener('input', () => {
+    const val = cardInput.value.trim();
+    if (cardName) cardName.textContent = val || 'Tvoje Ime';
+  });
+
+  if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 14;
+      const ry = (px - 0.5) * 16;
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+      card.style.setProperty('--mx', `${Math.round(px * 100)}%`);
+      card.style.setProperty('--my', `${Math.round(py * 100)}%`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
+  }
+
   const form = document.querySelector('[data-quiz]');
   const out = form.querySelector('[data-result]');
 
   form.addEventListener('change', () => {
     const q1 = form.q1.value;
     const q2 = form.q2.value;
+    if (cardStatus && q2) {
+      cardStatus.textContent = q2 === 'student' ? 'študent_ka' : q2 === 'dijak' ? 'dijak_inja' : 'pune ftrgan';
+    }
     if (!q1 || !q2) return;
     out.className = 'quiz__result';
     if (q1 === 'da' && q2 !== 'ne') {

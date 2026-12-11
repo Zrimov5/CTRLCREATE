@@ -3,17 +3,20 @@
 import Icon from './Icon.astro';
 import { nav, JOIN_URL } from '../data/site';
 import { events } from '../data/events';
-import { projects } from '../data/content';
-import { url, fmt } from '../lib/utils';
+import { projects, news, faq } from '../data/content';
+import { url, fmt, isExternal } from '../lib/utils';
 
 const items = [
   { group: 'Hitro', label: 'Včlani se v KMŠ', hint: 'Spletna prijavnica', href: JOIN_URL, external: true },
-  { group: 'Hitro', label: 'Prijava na newsletter', hint: 'Na dnu vsake strani', href: '#newsletter' },
+  { group: 'Hitro', label: 'Preveri pogoje za članstvo', hint: '2 vprašanji', href: url('/clanstvo/#preveri') },
   { group: 'Hitro', label: 'Predlagaj idejo', hint: 'Sodeluj', href: url('/sodeluj/#ideja') },
+  { group: 'Hitro', label: 'Prijava na newsletter', hint: 'Na dnu vsake strani', href: '#newsletter' },
+  ...events.map((e) => ({ group: 'Dogodki', label: e.title, hint: fmt.date(e.start), href: url(`/dogodki/#${e.id}`), end: e.end })),
   { group: 'Strani', label: 'Domov', hint: '', href: url('/') },
   ...nav.map((n) => ({ group: 'Strani', label: n.label, hint: '', href: url(n.href) })),
-  ...events.map((e) => ({ group: 'Dogodki', label: e.title, hint: fmt.date(e.start), href: url(`/dogodki/#${e.id}`) })),
   ...projects.map((p) => ({ group: 'Projekti', label: p.title, hint: p.area, href: url(`/projekti/#${p.id}`) })),
+  ...news.map((n) => ({ group: 'Novice', label: n.title, hint: n.tag, href: isExternal(n.href) ? n.href : url(n.href), external: isExternal(n.href) })),
+  ...faq.map((f) => ({ group: 'Vprašanja', label: f.q, hint: 'Članstvo FAQ', href: url('/clanstvo/#faq') })),
 ];
 ---
 
@@ -68,7 +71,11 @@ const items = [
     align-items: center;
     gap: 12px;
     padding: 14px 16px;
+    border-top: 6px solid var(--kms);
     border-bottom: var(--border);
+  }
+  .cmdk__search :global(svg) {
+    color: var(--kms);
   }
   .cmdk__search input {
     flex: 1;
@@ -102,16 +109,18 @@ const items = [
     font-weight: 800;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--kms);
   }
   .cmdk__item a {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 16px;
     padding: 10px 12px;
     border-radius: 12px;
     text-decoration: none;
     font-weight: 600;
+    transition: background-color 0.1s ease, color 0.1s ease;
   }
   .cmdk__item small {
     color: var(--muted);
@@ -119,7 +128,11 @@ const items = [
     white-space: nowrap;
   }
   .cmdk__item[aria-selected='true'] a {
-    background: var(--sun);
+    background: var(--kms);
+    color: #fff;
+  }
+  .cmdk__item[aria-selected='true'] small {
+    color: rgba(255, 255, 255, 0.85);
   }
   .cmdk__empty {
     padding: 24px;
@@ -156,26 +169,37 @@ const items = [
 </style>
 
 <script>
-  type Item = { group: string; label: string; hint: string; href: string; external?: boolean };
+  type Item = { group: string; label: string; hint: string; href: string; external?: boolean; end?: string };
 
   const dlg = document.querySelector<HTMLDialogElement>('[data-cmdk]')!;
   const input = dlg.querySelector<HTMLInputElement>('[data-cmdk-input]')!;
   const list = dlg.querySelector<HTMLUListElement>('[data-cmdk-list]')!;
   const empty = dlg.querySelector<HTMLElement>('[data-cmdk-empty]')!;
-  const items: Item[] = JSON.parse(dlg.querySelector('[data-cmdk-data]')!.textContent || '[]');
+  // Pretekli dogodki se v iskanju ne prikažejo (enako kot v napovedniku).
+  const items: Item[] = (JSON.parse(dlg.querySelector('[data-cmdk-data]')!.textContent || '[]') as Item[]).filter(
+    (i) => !i.end || new Date(i.end).getTime() > Date.now(),
+  );
 
   const norm = (s: string) =>
     s
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '');
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
 
   let results: Item[] = [];
   let active = 0;
 
   function render() {
     const q = norm(input.value.trim());
-    results = q ? items.filter((i) => norm(`${i.label} ${i.hint} ${i.group}`).includes(q)) : items.filter((i) => i.group !== 'Dogodki' && i.group !== 'Projekti');
+    if (q) {
+      results = items.filter((i) => norm(`${i.label} ${i.hint} ${i.group}`).includes(q));
+    } else {
+      const quick = items.filter((i) => i.group === 'Hitro');
+      const nextEvents = items.filter((i) => i.group === 'Dogodki').slice(0, 2);
+      const pages = items.filter((i) => i.group === 'Strani');
+      results = [...quick, ...nextEvents, ...pages];
+    }
     active = Math.min(active, Math.max(results.length - 1, 0));
     list.innerHTML = '';
     let lastGroup = '';
@@ -225,6 +249,7 @@ const items = [
 
   function open() {
     if (dlg.open) return;
+    document.dispatchEvent(new CustomEvent('kms:close-menu'));
     input.value = '';
     active = 0;
     render();

@@ -30,8 +30,37 @@ const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
     position: relative;
     padding-block: clamp(48px, 8vw, 96px) clamp(56px, 8vw, 100px);
     overflow: hidden;
+    background-image: radial-gradient(rgba(198, 43, 46, 0.1) 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
+  }
+  .page-hero--red {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
+  }
+  .page-hero--ink {
+    background-image: radial-gradient(rgba(251, 245, 236, 0.1) 1.5px, transparent 1.5px);
+  }
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    right: -70px;
+    top: -60px;
+    width: 320px;
+    height: 320px;
+    background: rgba(198, 43, 46, 0.06);
+    -webkit-mask: var(--heart) center / contain no-repeat;
+    mask: var(--heart) center / contain no-repeat;
+    transform: rotate(16deg);
+    pointer-events: none;
+  }
+  .page-hero--red::before {
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .page-hero--ink::before {
+    background: rgba(198, 43, 46, 0.22);
   }
   .page-hero__inner {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 40px;
@@ -54,7 +83,7 @@ const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
     width: 100%;
     height: 24px;
     color: var(--kms);
-    opacity: 0.5;
+    opacity: 0.72;
   }
   .page-hero--red .page-hero__squiggle,
   .page-hero--ink .page-hero__squiggle {
