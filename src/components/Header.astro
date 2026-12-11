@@ -10,7 +10,7 @@ const isActive = (href: string) => current === href || current.startsWith(href);
 <div class="announce" data-announce>
   <div class="container announce__inner">
     <span class="announce__dot" aria-hidden="true"></span>
-    <span class="announce__text"><strong>Volitve v organe KMŠ</strong> – razpis za december 2026 je objavljen.</span>
+    <span class="announce__text"><span class="announce__tag">RAZPIS</span> <strong>Volitve v organe KMŠ</strong> · dec 2026</span>
     <a href={url('/novice/')} class="announce__link">Preberi <Icon name="ArrowRight" size={15} /></a>
     <button type="button" class="announce__close" data-announce-close aria-label="Skrij obvestilo">
       <Icon name="X" size={15} />
@@ -104,6 +104,18 @@ const isActive = (href: string) => current === href || current.startsWith(href);
     background: var(--sun);
     flex-shrink: 0;
     animation: pulse 2s infinite;
+  }
+  .announce__tag {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 6px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--sun);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
   }
   .announce__link {
     margin-left: auto;

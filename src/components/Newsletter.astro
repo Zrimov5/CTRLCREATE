@@ -1,20 +1,23 @@
 ---
 import Icon from './Icon.astro';
+import Doodle from './Doodle.astro';
+import RansomWord from './RansomWord.astro';
 import { site } from '../data/site';
 ---
 
+<div class="nl-torn" aria-hidden="true"><Doodle name="torn" /></div>
 <section class="newsletter section--red" id="newsletter" aria-labelledby="nl-title">
   <div class="container newsletter__inner">
     <div class="newsletter__copy">
-      <p class="eyebrow">Newsletter</p>
-      <h2 id="nl-title">Nič več zamujenih&nbsp;žurov.</h2>
+      <p class="eyebrow">Newsletter // 1× na teden</p>
+      <h2 id="nl-title">Nič več zamujenih <RansomWord text="ŽUROV" size="section" seed={2} />.</h2>
       <p class="lead">
-        Enkrat na teden v tvoj nabiralnik: novi dogodki, ugodnosti za člane in priložnosti, ki jih ne objavimo nikjer drugje.
+        Novi dogodki, ugodnosti za člane in priložnosti v tvoj nabiralnik. Odjava z enim klikom.
       </p>
-      <ul class="newsletter__perks">
-        <li><Icon name="Check" size={18} /> Največ 1 mail na teden</li>
-        <li><Icon name="Check" size={18} /> Odjava z enim klikom</li>
-      </ul>
+      <div class="nl-gesture" aria-hidden="true">
+        <span>vpiši sem</span>
+        <Doodle name="arrow" class="nl-gesture__arrow" />
+      </div>
     </div>
 
     <form class="newsletter__form card" data-newsletter action={site.newsletterAction || undefined} method="post" novalidate>
@@ -46,11 +49,37 @@ import { site } from '../data/site';
 </section>
 
 <style>
+  .nl-torn {
+    color: var(--kms);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
   .newsletter {
     position: relative;
     overflow: hidden;
-    padding-block: clamp(56px, 8vw, 96px);
-    border-top: var(--border);
+    padding-block: clamp(48px, 7vw, 88px);
+  }
+  .nl-gesture {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sun);
+    transform: rotate(-3deg);
+  }
+  .nl-gesture :global(.nl-gesture__arrow) {
+    width: 72px;
+    color: var(--sun);
+  }
+  @media (max-width: 860px) {
+    .nl-gesture {
+      display: none;
+    }
   }
   .newsletter::before {
     content: '';

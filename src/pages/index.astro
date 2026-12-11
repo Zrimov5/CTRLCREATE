@@ -4,6 +4,8 @@ import Icon from '../components/Icon.astro';
 import EventCard from '../components/EventCard.astro';
 import JoinBanner from '../components/JoinBanner.astro';
 import OpenStatus from '../components/OpenStatus.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { JOIN_URL, values, photos, pisarnaHours } from '../data/site';
 import { events } from '../data/events';
 import { projects, news } from '../data/content';
@@ -69,36 +71,36 @@ const railAccents = [
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__copy">
-        <span class="sticker sticker--red hero__sticker">25+ let v Mariboru</span>
-        <h1>
-          Študentski vsakdan.<br />Samo bolj <span class="highlight">ftrgan</span>.
+        <span class="sticker sticker--red hero__sticker">MARIBOR // 25+ LET</span>
+        <h1 class="hero__h1">
+          Študentski vsakdan.<br />Samo bolj <span class="hero__ransom"><RansomWord text="FTRGAN" size="hero" /><Doodle name="spark" class="hero__spark" /></span>
         </h1>
         <p class="lead">
-          <strong>KMŠ – Klub mariborskih študentov</strong> je skupnost mladih iz Maribora in Pesnice. Organiziramo koncerte, predavanja,
-          izlete in dobrodelne akcije – in ti pomagamo iz študentskih let potegniti največ.
+          <strong>KMŠ – Klub mariborskih študentov.</strong> Koncerti, predavanja, Pisarna in ekipa za študente ter dijake iz UE Maribor in Pesnice.
         </p>
         <div class="hero__actions" data-join-cta>
           <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--lg">
             <Icon name="Heart" /> Včlani se
           </a>
           <a href={url('/dogodki/')} class="btn btn--lg">
-            <Icon name="Calendar" /> Prihajajoči dogodki
+            <Icon name="Calendar" /> Napovednik
           </a>
         </div>
-        <ul class="hero__ticks">
-          <li><Icon name="Check" size={18} /> Za študente in dijake</li>
-          <li><Icon name="Check" size={18} /> UE Maribor in Pesnica</li>
-          <li><Icon name="Check" size={18} /> Prijava v nekaj minutah</li>
-        </ul>
+        <div class="hero__hand" aria-hidden="true">
+          <Doodle name="arrow-left" class="hero__hand-arrow" />
+          <span>prijava vzame 2 min!</span>
+        </div>
       </div>
 
       <div class="hero__visual" aria-hidden="false">
-        <figure class="hero__photo">
+        <Doodle name="star" class="hero__doodle hero__doodle--star" />
+        <Doodle name="bolt" class="hero__doodle hero__doodle--bolt" />
+        <figure class="hero__photo tape tape--red">
           <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" fetchpriority="high" decoding="async" />
         </figure>
         <div class="hero__float hero__float--next card" data-next-event>
           <div class="hero__float-top">
-            <span class="hero__float-label">Naslednji dogodek</span>
+            <span class="hero__float-label">NASLEDNJI DOGODEK //</span>
             <span class="hero__float-soon" data-next-soon hidden></span>
           </div>
           <a href={url(`/dogodki/#${sortedEvents[0].id}`)} data-next-link>
@@ -115,7 +117,7 @@ const railAccents = [
 
     <div class="container">
       <div class="quick-bar" aria-label="Hitri začetek za nove obiskovalce">
-        <span class="quick-bar__label"><Icon name="Sparkles" size={16} /> Prvič tukaj?</span>
+        <span class="quick-bar__label"><Icon name="Zap" size={15} /> ZAČNI TUKAJ //</span>
         <div class="quick-bar__links">
           {
             quickPaths.map((q) => (
@@ -131,16 +133,18 @@ const railAccents = [
   </section>
 
   <!-- MARQUEE -->
-  <div class="marquee" aria-label={`Naše vrednote: ${values.join(', ')}`}>
-    <div class="marquee__track" aria-hidden="true">
-      {
-        [...values, ...values, ...values, ...values].map((v) => (
-          <span class="marquee__item">
-            {v}
-            <Icon name="Heart" size={22} />
-          </span>
-        ))
-      }
+  <div class="marquee-wrap">
+    <div class="marquee" aria-label={`Naše vrednote: ${values.join(', ')}`}>
+      <div class="marquee__track" aria-hidden="true">
+        {
+          [...values, ...values, ...values, ...values].map((v, i) => (
+            <span class="marquee__item">
+              {v}
+              <Icon name={i % 2 === 0 ? 'Heart' : 'Zap'} size={22} />
+            </span>
+          ))
+        }
+      </div>
     </div>
   </div>
 
@@ -149,13 +153,10 @@ const railAccents = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Kaj je KMŠ?</p>
-          <h2>Društvo, ki popestri tvoj študentski vsakdan.</h2>
+          <p class="eyebrow">01 // Kaj je KMŠ?</p>
+          <h2>Vse, kar naredi študij v Mariboru boljši.</h2>
         </div>
-        <p>
-          Smo neprofitno študentsko društvo. Z dogodki, projekti in podporo študentom ter dijakom ponujamo priložnosti za druženje,
-          osebnostno rast in aktivno preživljanje prostega časa.
-        </p>
+        <a href={url('/o-nas/')} class="link-arrow">Spoznaj klub <Icon name="ArrowRight" /></a>
       </div>
       <div class="grid grid-4 offers">
         {
@@ -177,6 +178,7 @@ const railAccents = [
   </section>
 
   <!-- ŠTEVILKE -->
+  <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section--ink stats">
     <div class="container stats__grid">
       <div class="stat reveal"><strong data-count-to="25" data-count-suffix="+">25+</strong><span>let delovanja v Mariboru</span></div>
@@ -185,14 +187,15 @@ const railAccents = [
       <div class="stat reveal"><strong>∞</strong><span>prostora za tvoje ideje</span></div>
     </div>
   </section>
+  <div class="torn-ink torn-ink--flip" aria-hidden="true"><Doodle name="torn" /></div>
 
   <!-- DOGODKI -->
   <section class="section">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Napovednik</p>
-          <h2>Kaj se dogaja?</h2>
+          <p class="eyebrow">02 // Napovednik</p>
+          <h2 class="h-with-doodle">Kaj se <RansomWord text="DOGAJA" seed={1} />?<Doodle name="bolt" class="inline-doodle" /></h2>
         </div>
         <a href={url('/dogodki/')} class="link-arrow">Vsi dogodki <Icon name="ArrowRight" /></a>
       </div>
@@ -247,15 +250,18 @@ const railAccents = [
   <section class="section section--paper pisarna-teaser">
     <div class="container pisarna-teaser__grid">
       <div class="pisarna-teaser__photos reveal">
-        <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" loading="lazy" decoding="async" class="ph ph--a" />
-        <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" loading="lazy" decoding="async" class="ph ph--b" />
+        <div class="ph ph--a tape">
+          <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" loading="lazy" decoding="async" />
+        </div>
+        <div class="ph ph--b tape tape--red">
+          <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" loading="lazy" decoding="async" />
+        </div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">Pisarna · Vetrinjska 30</p>
-        <h2>Prostor, kjer se ideje srečajo s kavo.</h2>
+        <p class="eyebrow">Pisarna // Vetrinjska 30</p>
+        <h2>Kava čez dan, <RansomWord text="ŠPILI" seed={3} /> v petek.</h2>
         <p class="lead">
-          Coworking v centru Maribora: pridi se učit, delat na projektih ali samo na dobro kavo. Ob torkih predavanja, ob petkih koncerti
-          mladih glasbenikov.
+          Coworking v centru mesta, specialty kava, torkova predavanja in petkovi koncerti mladih bendov.
         </p>
         <OpenStatus rules={pisarnaHours} />
         <div class="hero__actions">
@@ -336,32 +342,85 @@ const railAccents = [
     margin-bottom: 20px;
   }
   .hero h1 {
-    font-size: clamp(2.7rem, 6.6vw, 5.4rem);
+    font-size: clamp(2.5rem, 6.2vw, 4.9rem);
+    line-height: 1.12;
+  }
+  .hero__ransom {
+    position: relative;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .hero__ransom :global(.hero__spark) {
+    position: absolute;
+    top: -26px;
+    right: -34px;
+    width: 44px;
+    color: var(--kms);
+    transform: rotate(12deg);
+  }
+  .hero__hand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    margin-left: 14px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kms);
+    transform: rotate(-2.5deg);
+  }
+  .hero__hand :global(.hero__hand-arrow) {
+    width: 56px;
+    color: var(--kms);
+    transform: rotate(36deg) scaleY(-1);
+  }
+  .hero__visual :global(.hero__doodle) {
+    position: absolute;
+    z-index: 3;
+  }
+  .hero__visual :global(.hero__doodle--star) {
+    bottom: 24px;
+    right: -6px;
+    width: 42px;
+    color: var(--kms);
+    transform: rotate(16deg);
+  }
+  .hero__visual :global(.hero__doodle--bolt) {
+    top: -6px;
+    left: 16px;
+    width: 30px;
+    color: var(--ink);
+    transform: rotate(-18deg);
+  }
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
+  .torn-ink--flip {
+    margin-bottom: 0;
+    margin-top: -1px;
+    transform: scaleY(-1);
+  }
+  .h-with-doodle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .h-with-doodle :global(.inline-doodle) {
+    width: 28px;
+    color: var(--kms);
+    transform: rotate(10deg);
   }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 28px;
-  }
-  .hero__ticks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    list-style: none;
-    padding: 0;
-    margin: 24px 0 0;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--ink-2);
-  }
-  .hero__ticks li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .hero__ticks :global(svg) {
-    color: var(--kms);
   }
 
   .hero__visual {
@@ -371,8 +430,7 @@ const railAccents = [
   .hero__photo {
     margin: 0;
     border: var(--border);
-    border-radius: 28px;
-    overflow: hidden;
+    border-radius: 18px;
     box-shadow: 9px 9px 0 var(--kms);
     transform: rotate(2deg);
     aspect-ratio: 4 / 3.4;
@@ -382,6 +440,12 @@ const railAccents = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 16px;
+    filter: contrast(1.06) saturate(1.08);
+    transition: filter 0.25s ease;
+  }
+  .hero__photo:hover img {
+    filter: contrast(1.12) saturate(1.16);
   }
   .hero__float {
     position: absolute;
@@ -389,12 +453,13 @@ const railAccents = [
   .hero__float--next {
     left: -8px;
     bottom: 0;
-    max-width: 300px;
+    max-width: 310px;
     padding: 14px 18px;
-    border-top: 5px solid var(--kms);
-    transform: rotate(-3deg);
+    border-left: 8px solid var(--kms);
+    border-top: var(--border);
+    transform: rotate(-2.5deg);
     display: grid;
-    gap: 3px;
+    gap: 4px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .hero__float--next:hover {
@@ -409,11 +474,13 @@ const railAccents = [
   }
   .hero__float-soon {
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--kms);
     color: #fff;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 800;
+    text-transform: uppercase;
     white-space: nowrap;
   }
   .hero__float-soon[hidden] {
@@ -428,14 +495,16 @@ const railAccents = [
     color: var(--kms);
   }
   .hero__float-label {
-    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--kms);
   }
   .hero__float-meta {
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     color: var(--muted);
   }
   .hero__float--heart {
@@ -516,12 +585,13 @@ const railAccents = [
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--kms);
-    color: #fff;
-    font-family: var(--font-display);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--sun);
+    font-family: var(--font-mono);
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
     white-space: nowrap;
   }
   .quick-bar__links {
@@ -569,17 +639,24 @@ const railAccents = [
     }
   }
 
+  .marquee-wrap {
+    overflow: hidden;
+    padding-block: 14px;
+    margin-block: -8px;
+  }
   .marquee {
     background: var(--kms);
     color: #fff;
     border-block: var(--border);
     overflow: hidden;
-    padding-block: 18px;
+    padding-block: 16px;
+    transform: rotate(-1.1deg) scale(1.02);
+    box-shadow: 0 5px 0 var(--ink);
   }
   .marquee__track {
     display: flex;
     width: max-content;
-    animation: marquee 38s linear infinite;
+    animation: marquee 34s linear infinite;
   }
   .marquee:hover .marquee__track {
     animation-play-state: paused;
@@ -587,12 +664,13 @@ const railAccents = [
   .marquee__item {
     display: inline-flex;
     align-items: center;
-    gap: 28px;
-    padding-right: 28px;
+    gap: 24px;
+    padding-right: 24px;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.4rem, 3vw, 2.2rem);
-    letter-spacing: -0.02em;
+    font-size: clamp(1.35rem, 2.8vw, 2rem);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
   .marquee__item :global(svg) {
@@ -775,10 +853,16 @@ const railAccents = [
     position: absolute;
     width: 78%;
     aspect-ratio: 3 / 2;
-    object-fit: cover;
     border: var(--border);
-    border-radius: 22px;
+    border-radius: 16px;
     box-shadow: var(--shadow-lg);
+    background: var(--ink);
+  }
+  .ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
   }
   .ph--a {
     top: 0;
@@ -923,7 +1007,7 @@ const railAccents = [
   const heartBtn = document.querySelector<HTMLButtonElement>('[data-heart-burst]');
   const heartTag = document.querySelector<HTMLElement>('[data-heart-tag]');
   let taps = 0;
-  const tagLines = ['pune ftrgana družina', 'mariborska energija ♥', 'vidimo se v Pisarni!', 'pune ftrgano!'];
+  const tagLines = ['pune ftrgana družina', 'brez enega izgovora ♥', 'vidimo se na špilu!', 'glasnost na 11 ⚡'];
   heartBtn?.addEventListener('click', () => {
     taps++;
     if (heartTag) {

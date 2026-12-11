@@ -12,15 +12,18 @@ const cat = categories[e.category];
 ---
 
 <article class="ev card card--hover" id={linkToPage ? undefined : e.id} data-category={e.category} data-event-id={e.id} style={`--cat:${cat.color}`}>
-  <div class="ev__date" aria-hidden="true">
-    <span class="ev__day">{fmt.day(e.start)}</span>
-    <span class="ev__mon">{fmt.monthShort(e.start)}</span>
+  <div class="ev__stub" aria-hidden="true">
+    <div class="ev__date">
+      <span class="ev__day">{fmt.day(e.start)}</span>
+      <span class="ev__mon">{fmt.monthShort(e.start)}</span>
+    </div>
+    <span class="ev__time-tag">{fmt.time(e.start)}</span>
   </div>
   <div class="ev__body">
     <div class="ev__chips">
       <span class="chip ev__cat">{cat.label}</span>
       <span class="chip chip--red ev__soon" data-countdown={e.start} data-countdown-end={e.end} hidden></span>
-      {e.membersOnly && <span class="chip chip--rose"><Icon name="Heart" /> Ugodno za člane</span>}
+      {e.membersOnly && <span class="chip chip--rose"><Icon name="Heart" /> Člani</span>}
     </div>
     <h3 class="ev__title">
       {
@@ -33,10 +36,10 @@ const cat = categories[e.category];
     </h3>
     <p class="ev__excerpt">{e.excerpt}</p>
     <ul class="ev__meta">
-      <li><Icon name="Calendar" size={16} /> <span class="sr-only">Datum:</span>{fmt.weekday(e.start)}, {fmt.date(e.start)}</li>
-      <li><Icon name="Clock" size={16} /> {fmt.time(e.start)} – {fmt.time(e.end)}</li>
-      <li><Icon name="MapPin" size={16} /> {e.location}</li>
-      <li><Icon name="Ticket" size={16} /> {e.price}</li>
+      <li class="sr-only">Datum: {fmt.weekday(e.start)}, {fmt.date(e.start)}</li>
+      <li><Icon name="Clock" size={15} /> {fmt.time(e.start)} – {fmt.time(e.end)}</li>
+      <li><Icon name="MapPin" size={15} /> {e.location.split(',')[0]}</li>
+      <li class="ev__price"><Icon name="Ticket" size={15} /> {e.price}</li>
     </ul>
   </div>
 </article>
@@ -44,49 +47,91 @@ const cat = categories[e.category];
 <style>
   .ev {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 18px;
-    align-items: start;
+    grid-template-columns: 92px 1fr;
+    gap: 0;
+    padding: 0;
     height: 100%;
+    overflow: hidden;
+  }
+  .ev__stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 10px;
+    background: var(--cat);
+    border-right: 2px dashed var(--ink);
+  }
+  .ev__stub::before,
+  .ev__stub::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: var(--border);
+    z-index: 2;
+  }
+  .ev__stub::before {
+    top: -10px;
+  }
+  .ev__stub::after {
+    bottom: -10px;
   }
   .ev__date {
     display: grid;
     place-items: center;
-    width: 68px;
-    padding: 10px 0 8px;
-    border: var(--border);
-    border-radius: 14px;
-    background: var(--cat);
     font-family: var(--font-display);
     line-height: 1;
     text-align: center;
   }
   .ev__day {
-    font-size: 1.9rem;
+    font-size: 2.2rem;
     font-weight: 800;
+    letter-spacing: -0.04em;
   }
   .ev__mon {
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-top: 4px;
+    letter-spacing: 0.08em;
+    margin-top: 3px;
+  }
+  .ev__time-tag {
+    padding: 2px 7px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .ev__body {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 2.2vw, 22px);
   }
   .ev__chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .ev__soon[hidden] {
     display: none;
   }
   .ev__cat {
-    background: var(--cat);
+    background: var(--cream);
   }
   .ev__title {
-    font-size: 1.3rem;
-    margin-bottom: 8px;
+    font-size: 1.24rem;
+    line-height: 1.15;
+    margin-bottom: 6px;
   }
   .ev__link {
     all: unset;
@@ -108,40 +153,60 @@ const cat = categories[e.category];
   }
   .ev__excerpt {
     color: var(--ink-2);
-    font-size: 0.98rem;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .ev__meta {
     list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 4px;
-    font-size: 0.9rem;
+    padding: 10px 0 0;
+    margin: auto 0 0;
+    border-top: 1.5px dashed rgba(23, 18, 15, 0.18);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--muted);
   }
   .ev__meta li {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
+  }
+  .ev__price {
+    color: var(--ink);
   }
   .ev__meta :global(svg) {
     flex-shrink: 0;
     color: var(--kms);
   }
-  @media (max-width: 420px) {
+  @media (max-width: 440px) {
     .ev {
       grid-template-columns: 1fr;
     }
-    .ev__date {
-      width: auto;
-      justify-self: start;
-      grid-auto-flow: column;
-      justify-content: start;
-      gap: 8px;
-      padding: 8px 12px;
+    .ev__stub {
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-right: 0;
+      border-bottom: 2px dashed var(--ink);
     }
-    .ev__mon {
-      margin: 0;
+    .ev__stub::before,
+    .ev__stub::after {
+      display: none;
+    }
+    .ev__date {
+      grid-auto-flow: column;
+      gap: 6px;
+      align-items: baseline;
+    }
+    .ev__day {
+      font-size: 1.5rem;
     }
   }
 </style>

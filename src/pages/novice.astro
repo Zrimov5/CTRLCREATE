@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import RansomWord from '../components/RansomWord.astro';
 import { news } from '../data/content';
 import { fmt, url, isExternal } from '../lib/utils';
 
@@ -12,9 +13,10 @@ const [featured, ...rest] = news;
 <Base title="Novice" description="Aktualne novice, uradne objave, razpisi za volitve in vabila na skupščine Kluba mariborskih študentov.">
   <PageHero
     eyebrow="Novice in objave"
-    title="Kaj je <span class='highlight'>novega</span> v klubu?"
-    lead="Uradne objave, razpisi za volitve, vabila na skupščine in novice iz življenja kluba – vse na enem mestu."
-  />
+    lead="Uradne objave, razpisi za volitve, vabila na skupščine in novice iz življenja kluba."
+  >
+    <Fragment slot="title">Kaj je <RansomWord text="NOVEGA" size="hero" seed={1} /> v klubu?</Fragment>
+  </PageHero>
 
   <section class="section section--tight" style="padding-top:0">
     <div class="container">

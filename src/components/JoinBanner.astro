@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Doodle from './Doodle.astro';
 import { JOIN_URL } from '../data/site';
 import { url } from '../lib/utils';
 
@@ -26,9 +27,11 @@ const steps = [
           <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
             <Icon name="Heart" /> Včlani se zdaj <Icon name="ArrowUpRight" />
           </a>
+          <Doodle name="arrow-left" class="join__doodle-arrow" />
           <a href={url('/clanstvo/')} class="link-arrow">Ugodnosti in pogoji <Icon name="ArrowRight" /></a>
         </div>
       </div>
+      <Doodle name="star" class="join__star" />
       {
         !compact && (
           <ol class="join__steps">
@@ -100,6 +103,25 @@ const steps = [
   }
   .join .link-arrow {
     color: #fff;
+  }
+  .join :global(.join__doodle-arrow) {
+    width: 58px;
+    color: var(--sun);
+    transform: rotate(6deg);
+  }
+  .join :global(.join__star) {
+    position: absolute;
+    top: 18px;
+    right: 26px;
+    width: 42px;
+    color: var(--sun);
+    opacity: 0.7;
+    transform: rotate(-12deg);
+  }
+  @media (max-width: 560px) {
+    .join :global(.join__doodle-arrow) {
+      display: none;
+    }
   }
   .join__steps {
     position: relative;

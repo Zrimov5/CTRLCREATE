@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { benefits, faq } from '../data/content';
 import { JOIN_URL, site } from '../data/site';
 import { url } from '../lib/utils';
@@ -10,10 +12,10 @@ import { url } from '../lib/utils';
 <Base title="Članstvo in ugodnosti" description="Postani član Kluba mariborskih študentov: pogoji, ugodnosti, postopek včlanitve in pogosta vprašanja.">
   <PageHero
     tone="red"
-    eyebrow="Članstvo"
-    title="Postani član. Dobiš <span class='highlight' style='color:var(--ink)'>več</span>, kot pričakuješ."
-    lead="Dogodki, popusti, Pisarna, nova poznanstva in prostor za tvoje ideje. Včlanitev je enostavna – izpolniš spletno prijavnico in to je to."
+    eyebrow="Članstvo // DIY Pass"
+    lead="Dogodki, popusti, Pisarna in prostor za tvoje ideje. Spletna prijava vzame 2 minuti."
   >
+    <Fragment slot="title">Postani <RansomWord text="ČLAN" size="hero" seed={1} />.<br />Brez kompliciranja.</Fragment>
     <div class="hero-cta" data-join-cta>
       <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
         <Icon name="Heart" /> Izpolni prijavnico <Icon name="ArrowUpRight" />
@@ -22,23 +24,29 @@ import { url } from '../lib/utils';
     </div>
     <div slot="aside" class="member-showcase">
       <div class="member-card" data-member-card>
+        <span class="member-card__slot" aria-hidden="true"></span>
         <div class="member-card__shine" aria-hidden="true"></div>
         <div class="member-card__top">
           <img src={site.logo} alt="" width="110" height="73" />
-          <span>ČLANSKA IZKAZNICA</span>
+          <span class="member-card__serial">CLUB PASS<br />KMŠ-MB-26</span>
         </div>
         <div class="member-card__name" data-card-name>Tvoje Ime</div>
         <div class="member-card__row">
           <span>Član od<br /><strong>danes</strong></span>
           <span>Status<br /><strong data-card-status>pune ftrgan</strong></span>
         </div>
-        <span class="member-card__heart" aria-hidden="true"><Icon name="Heart" size={30} /></span>
+        <span class="member-card__stamp" aria-hidden="true">VELJA</span>
+        <span class="member-card__heart" aria-hidden="true"><Icon name="Heart" size={28} /></span>
       </div>
       <label class="card-try">
         <span class="sr-only">Vpiši svoje ime za predogled članske izkaznice</span>
         <Icon name="Sparkles" size={16} />
-        <input type="text" maxlength="24" placeholder="Vpiši svoje ime na izkaznico …" data-card-input autocomplete="off" />
+        <input type="text" maxlength="24" placeholder="Vpiši svoje ime na pass …" data-card-input autocomplete="off" />
       </label>
+      <div class="card-try-note" aria-hidden="true">
+        <Doodle name="arrow-left" class="card-try-arrow" />
+        <span>preizkusi svoj pass!</span>
+      </div>
     </div>
   </PageHero>
 
@@ -227,19 +235,50 @@ import { url } from '../lib/utils';
     position: relative;
     width: 100%;
     aspect-ratio: 1.586;
-    padding: 24px;
+    padding: 26px 24px 22px;
     border: var(--border);
-    border-radius: 22px;
-    background: linear-gradient(135deg, #1d1714 0%, #3a2a24 62%, #591c1e 100%);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #17120f 0%, #2d1f1b 60%, #59181b 100%);
     color: var(--cream);
     box-shadow: 8px 8px 0 var(--ink);
-    transform: rotate(-4deg);
+    transform: rotate(-3.5deg);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
     transition: transform 0.18s ease-out;
     will-change: transform;
+  }
+  .member-card__slot {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 48px;
+    height: 8px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--kms);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+  }
+  .member-card__serial {
+    font-family: var(--font-mono);
+    text-align: right;
+    line-height: 1.35;
+  }
+  .member-card__stamp {
+    position: absolute;
+    right: 60px;
+    bottom: 22px;
+    padding: 2px 8px;
+    border: 2px dashed var(--sun);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--sun);
+    transform: rotate(-10deg);
+    opacity: 0.85;
   }
   .member-card__shine {
     position: absolute;
@@ -275,6 +314,24 @@ import { url } from '../lib/utils';
   }
   .card-try:focus-within {
     box-shadow: 0 0 0 3px var(--sun), 3px 3px 0 var(--ink);
+  }
+  .card-try-note {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sun);
+    transform: rotate(-2deg);
+  }
+  .card-try-note :global(.card-try-arrow) {
+    width: 48px;
+    color: var(--sun);
+    transform: rotate(35deg) scaleY(-1);
   }
   .member-card__top {
     display: flex;

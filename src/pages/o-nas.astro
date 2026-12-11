@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import JoinBanner from '../components/JoinBanner.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { organs } from '../data/content';
 import { site, photos } from '../data/site';
 
@@ -24,11 +26,11 @@ const timeline = [
 
 <Base title="O nas" description="Spoznaj Klub mariborskih študentov: poslanstvo, vrednote, zgodovino in sestavo organov društva.">
   <PageHero
-    eyebrow="O nas"
-    title="Skupnost mladih, ki <span class='highlight'>premika</span> Maribor."
-    lead="Klub mariborskih študentov oblikuje ekipa mladih, ki že več kot 25 let stremi k izboljšanju položaja mariborskih študentov in popestritvi njihovega vsakdana."
+    eyebrow="O nas // KMŠ"
+    lead="Že več kot 25 let skrbimo za boljši položaj mariborskih študentov in popestritev njihovega vsakdana."
   >
-    <figure class="about-photo" slot="aside">
+    <Fragment slot="title">Skupnost, ki <RansomWord text="PREMIKA" size="hero" seed={4} /> Maribor.</Fragment>
+    <figure class="about-photo tape tape--red" slot="aside">
       <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" decoding="async" />
     </figure>
   </PageHero>
@@ -81,6 +83,7 @@ const timeline = [
   </section>
 
   <!-- ZGODOVINA -->
+  <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section section--ink">
     <div class="container">
       <div class="section-head reveal">
@@ -102,6 +105,7 @@ const timeline = [
       </ol>
     </div>
   </section>
+  <div class="torn-ink torn-ink--flip" aria-hidden="true"><Doodle name="torn" /></div>
 
   <!-- ORGANI -->
   <section class="section" id="ekipa">
@@ -192,15 +196,16 @@ const timeline = [
   .about-photo {
     margin: 0;
     border: var(--border);
-    border-radius: 26px;
-    overflow: hidden;
+    border-radius: 18px;
     box-shadow: var(--shadow-red-lg);
     transform: rotate(2deg);
+    background: var(--ink);
   }
   .about-photo img {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     width: 100%;
+    border-radius: 16px;
   }
 
   .mission {
@@ -236,10 +241,11 @@ const timeline = [
   }
   .value__n {
     position: absolute;
-    top: 16px;
-    right: 18px;
-    font-family: var(--font-display);
+    top: 14px;
+    right: 16px;
+    font-family: var(--font-mono);
     font-weight: 800;
+    font-size: 0.85rem;
     color: var(--kms);
   }
   .value .icon-badge {
@@ -275,6 +281,16 @@ const timeline = [
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
     position: relative;
+  }
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
+  .torn-ink--flip {
+    margin-bottom: 0;
+    margin-top: -1px;
+    transform: scaleY(-1);
   }
   .timeline li {
     position: relative;

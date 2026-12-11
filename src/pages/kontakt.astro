@@ -3,11 +3,13 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import OpenStatus from '../components/OpenStatus.astro';
+import RansomWord from '../components/RansomWord.astro';
 import { site, officeHours } from '../data/site';
 ---
 
 <Base title="Kontakt" description="Kontaktni podatki, uradne ure in lokacija Kluba mariborskih študentov na Vetrinjski ulici 30 v Mariboru.">
-  <PageHero eyebrow="Kontakt" title="Oglasi se. <span class='highlight'>Radi</span> pomagamo." lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali se oglasi v Pisarni.">
+  <PageHero eyebrow="Kontakt // Vetrinjska 30" lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali stopi v Pisarno.">
+    <Fragment slot="title">Oglasi se.<br /><RansomWord text="RADI" size="hero" seed={0} /> pomagamo.</Fragment>
     <OpenStatus rules={officeHours} />
   </PageHero>
 

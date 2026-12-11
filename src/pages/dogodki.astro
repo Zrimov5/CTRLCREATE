@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import EventCard from '../components/EventCard.astro';
 import Icon from '../components/Icon.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { events, categories, highlights } from '../data/events';
 import { fmt, url } from '../lib/utils';
 import { photos } from '../data/site';
@@ -26,10 +28,11 @@ const eventData = sorted.map((e) => ({
 
 <Base title="Dogodki" description="Napovednik dogodkov Kluba mariborskih študentov: koncerti, predavanja, izleti in dobrodelne akcije.">
   <PageHero
-    eyebrow="Dogodki"
-    title="Vsak teden <span class='highlight'>nekaj</span> za tebe."
-    lead="Koncerti v Pisarni, predavanja, izleti in prostovoljske akcije. Izberi, kar te zanima, in si dogodek z enim klikom dodaj v koledar."
-  />
+    eyebrow="Napovednik // Špili & Dogodki"
+    lead="Koncerti, predavanja, izleti in dobrodelne akcije — dodaj v koledar z enim klikom."
+  >
+    <Fragment slot="title">Vsak teden <RansomWord text="ŠPILI" size="hero" seed={2} /> in dogodki.</Fragment>
+  </PageHero>
 
   <section class="section section--tight events-section">
     <div class="container">
@@ -84,6 +87,7 @@ const eventData = sorted.map((e) => ({
   </section>
 
   <!-- VRHUNCI -->
+  <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section section--ink">
     <div class="container highlights">
       <div>
@@ -104,9 +108,9 @@ const eventData = sorted.map((e) => ({
           }
         </ul>
       </div>
-      <figure class="hl-photo">
+      <figure class="hl-photo tape tape--red">
         <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" loading="lazy" decoding="async" />
-        <figcaption>Ftrgatev – pune ftrgana družina v akciji.</figcaption>
+        <figcaption>FTRGATEV // pune ftrgana družina v akciji.</figcaption>
       </figure>
     </div>
   </section>
@@ -242,6 +246,11 @@ const eventData = sorted.map((e) => ({
     justify-items: center;
     gap: 8px;
     padding: 48px 24px;
+  }
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
   }
 
   .highlights {

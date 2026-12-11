@@ -1,18 +1,23 @@
 ---
+import Doodle from './Doodle.astro';
+
 interface Props {
   eyebrow: string;
-  title: string;
+  title?: string;
   lead?: string;
   tone?: 'cream' | 'red' | 'ink';
 }
 const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
+const hasTitleSlot = Astro.slots.has('title');
 ---
 
 <section class:list={['page-hero', `page-hero--${tone}`, { 'section--red': tone === 'red', 'section--ink': tone === 'ink' }]}>
+  <Doodle name="star" class="page-hero__doodle page-hero__doodle--a" />
+  <Doodle name="spark" class="page-hero__doodle page-hero__doodle--b" />
   <div class="container page-hero__inner">
     <div class="page-hero__copy">
       <p class="eyebrow">{eyebrow}</p>
-      <h1 set:html={title} />
+      {hasTitleSlot ? <h1><slot name="title" /></h1> : <h1 set:html={title} />}
       {lead && <p class="lead">{lead}</p>}
       <slot />
     </div>
@@ -20,8 +25,9 @@ const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
       <slot name="aside" />
     </div>
   </div>
-  <svg class="page-hero__squiggle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 20 Q 50 0 100 20 T 200 20 T 300 20 T 400 20 T 500 20 T 600 20 T 700 20 T 800 20 T 900 20 T 1000 20 T 1100 20 T 1200 20" fill="none" stroke="currentColor" stroke-width="3"></path>
+  <svg class="page-hero__squiggle" viewBox="0 0 1200 32" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 18 C 72 6, 134 26, 212 14 C 290 4, 360 25, 444 13 C 520 3, 608 24, 690 15 C 770 6, 845 24, 932 13 C 1010 4, 1110 24, 1200 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
+    <path d="M12 24 C 95 14, 185 28, 286 19 C 392 10, 488 27, 598 18 C 712 9, 825 27, 948 18 C 1050 11, 1130 25, 1192 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.5"></path>
   </svg>
 </section>
 
@@ -73,7 +79,31 @@ const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
     grid-template-columns: 1fr;
   }
   .page-hero h1 {
-    max-width: 16ch;
+    max-width: 17ch;
+    line-height: 1.12;
+  }
+  .page-hero :global(.page-hero__doodle) {
+    position: absolute;
+    color: var(--kms);
+    opacity: 0.28;
+    z-index: 0;
+  }
+  .page-hero--red :global(.page-hero__doodle),
+  .page-hero--ink :global(.page-hero__doodle) {
+    color: var(--sun);
+    opacity: 0.45;
+  }
+  .page-hero :global(.page-hero__doodle--a) {
+    top: 26px;
+    right: clamp(18px, 6vw, 72px);
+    width: 48px;
+    transform: rotate(14deg);
+  }
+  .page-hero :global(.page-hero__doodle--b) {
+    bottom: 42px;
+    left: clamp(12px, 4vw, 48px);
+    width: 44px;
+    transform: rotate(-18deg);
   }
   .page-hero__squiggle {
     position: absolute;

@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { site } from '../data/site';
 
 const areas = [
@@ -25,10 +27,10 @@ const opportunities = [
 
 <Base title="Sodeluj" description="Postani aktivist, prostovoljec ali predlagaj svojo idejo za dogodek pri Klubu mariborskih študentov.">
   <PageHero
-    eyebrow="Priložnosti za mlade"
-    title="Ne samo obiskuj. <span class='highlight'>Soustvarjaj.</span>"
-    lead="V KMŠ ima vsaka dobra ideja možnost, da postane dogodek. Pridruži se kot aktivist, pomagaj kot prostovoljec ali nam preprosto povej, kaj pogrešaš."
+    eyebrow="Priložnosti // DIY"
+    lead="Postani aktivist, pomagaj kot prostovoljec ali predlagaj dogodek — pomagamo ti ga izpeljati."
   >
+    <Fragment slot="title">Ne samo obiskuj.<br /><RansomWord text="SOUSTVARJAJ" size="section" seed={2} /></Fragment>
     <nav class="jump" aria-label="Na tej strani">
       <a href="#aktivist" class="btn btn--sm btn--primary"><Icon name="Megaphone" /> Postani aktivist</a>
       <a href="#priloznosti" class="btn btn--sm"><Icon name="Star" /> Priložnosti</a>
@@ -108,6 +110,7 @@ const opportunities = [
   </section>
 
   <!-- IDEJA -->
+  <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section section--ink" id="ideja">
     <div class="container idea">
       <div class="reveal">
@@ -247,6 +250,11 @@ const opportunities = [
   }
   .opp p {
     color: var(--ink-2);
+  }
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
   }
 
   .idea {

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import JoinBanner from '../components/JoinBanner.astro';
+import RansomWord from '../components/RansomWord.astro';
 import { projects } from '../data/content';
 import { url } from '../lib/utils';
 
@@ -19,10 +20,11 @@ const areas = [...new Set(projects.map((p) => p.area))];
 
 <Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
   <PageHero
-    eyebrow="Projekti"
-    title="Več kot žur. <span class='highlight'>Veliko</span> več."
-    lead="Kultura, znanje, solidarnost in podpora – naši projekti trajajo skozi vse leto. Vsakega izvajajo aktivisti, ki so nekoč prišli na prvi dogodek tako kot ti."
-  />
+    eyebrow="Projekti // KMŠ"
+    lead="Kultura, znanje, solidarnost in podpora — vse skozi celo študijsko leto."
+  >
+    <Fragment slot="title">Več kot <RansomWord text="ŽUR" size="hero" seed={5} />.<br />Veliko več.</Fragment>
+  </PageHero>
 
   <section class="section section--tight">
     <div class="container">

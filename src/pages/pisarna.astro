@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import OpenStatus from '../components/OpenStatus.astro';
+import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { site, photos, pisarnaHours } from '../data/site';
 import { url } from '../lib/utils';
 
@@ -23,12 +25,12 @@ const features = [
 
 <Base title="Pisarna" description="Pisarna na Vetrinjski 30: coworking, kavarna in prizorišče torkovih predavanj ter petkovih koncertov Kluba mariborskih študentov.">
   <PageHero
-    eyebrow="Pisarna · od leta 2017"
-    title="Tvoja <span class='highlight'>druga dnevna</span> soba."
-    lead="Pisarna je prostor, kjer vsak najde svoj kotiček za delo, spodbuja povezovanje ter gosti torkova predavanja in petkove koncerte mladih glasbenikov."
+    eyebrow="Pisarna // od leta 2017"
+    lead="Coworking, dobra kava, torkova predavanja in petkovi koncerti mladih bendov v centru Maribora."
   >
+    <Fragment slot="title">Tvoja druga <RansomWord text="DNEVNA" size="hero" seed={3} /> soba.</Fragment>
     <OpenStatus rules={pisarnaHours} />
-    <figure class="hero-ph" slot="aside">
+    <figure class="hero-ph tape" slot="aside">
       <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" decoding="async" />
     </figure>
   </PageHero>
@@ -56,7 +58,7 @@ const features = [
       <div class="section-head reveal">
         <div>
           <p class="eyebrow">Tedenski ritem</p>
-          <h2>Kaj se dogaja ta teden?</h2>
+          <h2 class="week-h">Kaj se dogaja ta teden?<Doodle name="bolt" class="week-bolt" /></h2>
         </div>
         <a href={url('/dogodki/')} class="link-arrow">Celoten napovednik <Icon name="ArrowRight" /></a>
       </div>
@@ -79,7 +81,7 @@ const features = [
 
   <section class="section section--tight">
     <div class="container visit">
-      <figure class="visit__ph reveal">
+      <figure class="visit__ph tape tape--red reveal">
         <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" loading="lazy" decoding="async" />
       </figure>
       <div class="visit__info card reveal">
@@ -110,15 +112,16 @@ const features = [
   .hero-ph {
     margin: 0;
     border: var(--border);
-    border-radius: 26px;
-    overflow: hidden;
+    border-radius: 18px;
     box-shadow: var(--shadow-red-lg);
     transform: rotate(-2deg);
+    background: var(--ink);
   }
   .hero-ph img {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     width: 100%;
+    border-radius: 16px;
   }
   .feat .icon-badge {
     margin-bottom: 14px;
@@ -128,6 +131,16 @@ const features = [
     margin: 0;
   }
 
+  .week-h {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .week-h :global(.week-bolt) {
+    width: 26px;
+    color: var(--kms);
+    transform: rotate(10deg);
+  }
   .week {
     list-style: none;
     padding: 0;
@@ -194,7 +207,17 @@ const features = [
     align-self: end;
   }
   @media (max-width: 800px) {
-    .week {
+    .week-h {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .week-h :global(.week-bolt) {
+    width: 26px;
+    color: var(--kms);
+    transform: rotate(10deg);
+  }
+  .week {
       grid-template-columns: 1fr;
     }
     .day {
