@@ -3,41 +3,42 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { news } from '../data/content';
 import { fmt, url, isExternal } from '../lib/utils';
 
 const tags = [...new Set(news.map((n) => n.tag))];
-const [featured, ...rest] = news;
+const items = news.map((n, idx) => ({
+  id: `n-${idx}`,
+  ...n,
+  dateLabel: fmt.date(n.date),
+  day: fmt.day(n.date),
+  mon: fmt.monthShort(n.date),
+  resolvedHref: isExternal(n.href) ? n.href : url(n.href),
+  external: isExternal(n.href),
+}));
+const [featured, ...rest] = items;
 ---
 
 <Base title="Novice" description="Aktualne novice, uradne objave, razpisi za volitve in vabila na skupščine Kluba mariborskih študentov.">
   <PageHero
-    eyebrow="Novice in objave"
-    lead="Uradne objave, razpisi za volitve, vabila na skupščine in novice iz življenja kluba."
+    eyebrow="Novice // Fanzin"
+    lead="Uradne objave, razpisi za volitve in sveže novice. Klikni na izrezek za podrobnosti."
   >
     <Fragment slot="title">Kaj je <RansomWord text="NOVEGA" size="hero" seed={1} /> v klubu?</Fragment>
   </PageHero>
 
   <section class="section section--tight" style="padding-top:0">
     <div class="container">
-      <a
-        href={isExternal(featured.href) ? featured.href : url(featured.href)}
-        target={isExternal(featured.href) ? '_blank' : undefined}
-        rel={isExternal(featured.href) ? 'noopener' : undefined}
-        class="featured card card--hover"
-        data-featured-tag={featured.tag}
-      >
-        <div class="featured__badge"><Icon name="Megaphone" size={36} /></div>
-        <div>
-          <div class="meta">
-            <span class="chip chip--sun">Izpostavljeno · {featured.tag}</span>
-            <time datetime={featured.date}>{fmt.date(featured.date)}</time>
-          </div>
-          <h2>{featured.title}</h2>
-          <p>{featured.excerpt}</p>
-          <span class="link-arrow">Preberi razpis <Icon name="ArrowUpRight" /></span>
+      <button type="button" class="featured tape tape--red" data-featured-tag={featured.tag} data-news-open={featured.id}>
+        <Doodle name="star" class="featured__star" />
+        <div class="meta">
+          <span class="chip chip--sun">Izpostavljeno · {featured.tag}</span>
+          <time datetime={featured.date}>{featured.dateLabel}</time>
         </div>
-      </a>
+        <h2>{featured.title}</h2>
+        <span class="link-arrow">Preberi razpis <Icon name="ArrowRight" /></span>
+      </button>
 
       <div class="news-filter" role="group" aria-label="Filtriraj novice">
         <button type="button" class="fchip" aria-pressed="true" data-tag="all">Vse ({news.length})</button>
@@ -50,74 +51,94 @@ const [featured, ...rest] = news;
         }
       </div>
 
-      <ul class="news-list">
+      <div class="clip-board">
         {
-          rest.map((n) => (
-            <li data-tag={n.tag}>
-              <a
-                href={isExternal(n.href) ? n.href : url(n.href)}
-                target={isExternal(n.href) ? '_blank' : undefined}
-                rel={isExternal(n.href) ? 'noopener' : undefined}
-                class="news-row"
-              >
-                <time datetime={n.date} class="news-row__date">
-                  <span>{fmt.day(n.date)}</span>
-                  {fmt.monthShort(n.date)}
-                </time>
-                <div class="news-row__body">
-                  <span class="chip">{n.tag}</span>
-                  <h3>{n.title}</h3>
-                  <p>{n.excerpt}</p>
-                </div>
-                <Icon name={isExternal(n.href) ? 'ArrowUpRight' : 'ArrowRight'} class="news-row__arrow" />
-              </a>
-            </li>
+          rest.map((n, i) => (
+            <button
+              type="button"
+              class:list={['clip-card clipping tape', { 'tape--red': i % 3 === 0 }]}
+              style={`--tilt:${i % 3 === 0 ? '-1.4deg' : i % 3 === 1 ? '1.2deg' : '-0.8deg'}`}
+              data-tag={n.tag}
+              data-news-open={n.id}
+            >
+              <div class="clip-card__meta">
+                <span class="stamp">{n.tag}</span>
+                <time datetime={n.date}>{n.day}. {n.mon}</time>
+              </div>
+              <h3>{n.title}</h3>
+              <span class="clip-card__go">Preberi <Icon name="ArrowRight" size={16} /></span>
+            </button>
           ))
         }
-      </ul>
+      </div>
+
       <p class="archive">
-        Starejše objave najdeš v <a href="https://www.klub-kms.si/novice/" target="_blank" rel="noopener">arhivu novic</a>.
+        Starejše objave najdeš v <a href="https://www.klub-kms.si/novice/" target="_blank" rel="noopener">arhivu novic ↗</a>.
       </p>
     </div>
   </section>
+
+  <!-- ZINE READER MODAL -->
+  <dialog class="news-modal" data-news-modal aria-labelledby="nm-title">
+    <div class="news-modal__inner">
+      <button type="button" class="news-modal__close" data-news-close aria-label="Zapri objavo"><Icon name="X" /></button>
+      <div class="news-modal__meta">
+        <span class="stamp" data-nm-tag></span>
+        <time data-nm-date></time>
+      </div>
+      <h2 id="nm-title" data-nm-title></h2>
+      <p class="news-modal__body" data-nm-excerpt></p>
+      <a href="#" class="btn btn--primary" data-nm-link>
+        <span data-nm-link-label>Odpri objavo</span> <Icon name="ArrowUpRight" size={18} />
+      </a>
+    </div>
+  </dialog>
+  <script type="application/json" id="page-news-data" set:html={JSON.stringify(items)} />
 </Base>
 
 <style>
   .featured {
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 28px;
-    align-items: start;
-    text-decoration: none;
-    padding: clamp(24px, 4vw, 44px);
-    margin-bottom: 40px;
+    gap: 12px;
+    padding: clamp(26px, 4vw, 44px);
+    margin-bottom: 36px;
+    border: var(--border);
+    border-radius: 6px;
     background: var(--ink);
     color: var(--cream);
-    box-shadow: 6px 6px 0 var(--kms);
+    box-shadow: 7px 7px 0 var(--kms);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
   .featured:hover {
-    box-shadow: 9px 9px 0 var(--kms);
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 var(--kms);
   }
-  .featured__badge {
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    border-radius: 24px;
-    background: var(--kms);
-    color: #fff;
-    transform: rotate(-6deg);
+  .featured[hidden] {
+    display: none;
+  }
+  .featured :global(.featured__star) {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 40px;
+    color: var(--sun);
+    opacity: 0.75;
+    transform: rotate(14deg);
   }
   .featured h2 {
+    font-family: Georgia, 'Times New Roman', serif;
     color: #fff;
-    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
-    max-width: 26ch;
-  }
-  .featured p {
-    opacity: 0.85;
-    max-width: 60ch;
+    font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+    max-width: 28ch;
+    margin: 4px 0 6px;
   }
   .featured .link-arrow {
+    justify-self: start;
     color: var(--sun);
   }
   .meta {
@@ -125,27 +146,19 @@ const [featured, ...rest] = news;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
-    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
   }
   .chip--sun {
     background: var(--sun);
-  }
-  @media (max-width: 640px) {
-    .featured {
-      grid-template-columns: 1fr;
-    }
-    .featured__badge {
-      width: 64px;
-      height: 64px;
-    }
+    color: var(--ink);
   }
 
   .news-filter {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 28px;
   }
   .fchip {
     padding: 8px 14px;
@@ -168,90 +181,170 @@ const [featured, ...rest] = news;
     color: #fff;
     box-shadow: 2px 2px 0 var(--ink);
   }
-  .featured[hidden] {
+
+  .clip-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 28px 22px;
+    padding-top: 8px;
+  }
+  .clip-card {
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px 22px 22px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(23, 18, 15, 0.04) 28px),
+      var(--paper);
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .clip-card[hidden] {
     display: none;
   }
-
-  .news-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: var(--border);
-  }
-  .news-row {
-    display: grid;
-    grid-template-columns: 80px 1fr auto;
-    gap: 24px;
+  .clip-card__meta {
+    display: flex;
     align-items: center;
-    padding: 24px 8px;
-    border-bottom: var(--border);
-    text-decoration: none;
-    transition: background-color 0.15s ease;
-  }
-  .news-row:hover {
-    background: var(--paper);
-  }
-  .news-row__date {
-    display: grid;
-    justify-items: center;
-    font-family: var(--font-display);
-    font-weight: 700;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
     text-transform: uppercase;
+    color: var(--muted);
+  }
+  .clip-card h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.22rem;
+    font-weight: 900;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .clip-card:hover h3 {
+    color: var(--kms);
+  }
+  .clip-card__go {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1.5px dashed rgba(23, 18, 15, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--kms);
+  }
+
+  .archive {
+    margin-top: 32px;
+    font-family: var(--font-mono);
     font-size: 0.85rem;
     color: var(--muted);
   }
-  .news-row__date span {
-    font-size: 2.2rem;
-    line-height: 1;
+
+  .news-modal {
+    width: min(560px, calc(100vw - 32px));
+    padding: 0;
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    background: var(--paper);
     color: var(--ink);
   }
-  .news-row h3 {
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
-    margin: 10px 0 6px;
+  .news-modal::backdrop {
+    background: rgba(23, 18, 15, 0.58);
+    backdrop-filter: blur(3px);
   }
-  .news-row p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.96rem;
+  .news-modal__inner {
+    position: relative;
+    padding: clamp(24px, 4vw, 34px);
+    border-top: 8px solid var(--kms);
   }
-  .news-row :global(.news-row__arrow) {
-    transition: transform 0.15s ease;
+  .news-modal__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    cursor: pointer;
   }
-  .news-row:hover :global(.news-row__arrow) {
-    transform: translate(3px, -3px);
-    color: var(--kms);
-  }
-  .news-row:hover h3 {
-    color: var(--kms);
-  }
-  @media (max-width: 560px) {
-    .news-row {
-      grid-template-columns: 56px 1fr;
-      gap: 14px;
-    }
-    .news-row :global(.news-row__arrow) {
-      display: none;
-    }
-    .news-row__date span {
-      font-size: 1.7rem;
-    }
-  }
-  .archive {
-    margin-top: 24px;
+  .news-modal__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
     color: var(--muted);
+  }
+  .news-modal h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+    line-height: 1.2;
+    padding-right: 36px;
+    margin-bottom: 14px;
+  }
+  .news-modal__body {
+    color: var(--ink-2);
+    margin-bottom: 22px;
   }
 </style>
 
 <script>
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.news-filter .fchip')];
-  const rows = [...document.querySelectorAll<HTMLElement>('.news-list li')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.clip-card')];
   const featured = document.querySelector<HTMLElement>('[data-featured-tag]');
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
       const tag = c.dataset.tag;
       if (featured) featured.hidden = tag !== 'all' && featured.dataset.featuredTag !== tag;
-      rows.forEach((r) => (r.hidden = tag !== 'all' && r.dataset.tag !== tag));
+      cards.forEach((r) => (r.hidden = tag !== 'all' && r.dataset.tag !== tag));
     }),
   );
+
+  type NewsRec = { id: string; title: string; tag: string; dateLabel: string; excerpt: string; resolvedHref: string; external: boolean };
+  const data: NewsRec[] = JSON.parse(document.getElementById('page-news-data')?.textContent || '[]');
+  const byId = new Map(data.map((n) => [n.id, n]));
+  const modal = document.querySelector<HTMLDialogElement>('[data-news-modal]')!;
+  const $ = (s: string) => modal.querySelector<HTMLElement>(s)!;
+  let opener: HTMLElement | null = null;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-news-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = byId.get(btn.dataset.newsOpen!);
+      if (!item) return;
+      opener = btn;
+      $('[data-nm-tag]').textContent = item.tag;
+      $('[data-nm-date]').textContent = item.dateLabel;
+      $('[data-nm-title]').textContent = item.title;
+      $('[data-nm-excerpt]').textContent = item.excerpt;
+      const link = modal.querySelector<HTMLAnchorElement>('[data-nm-link]')!;
+      link.href = item.resolvedHref;
+      if (item.external) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+        $('[data-nm-link-label]').textContent = 'Odpri uradno objavo';
+      } else {
+        link.removeAttribute('target');
+        link.removeAttribute('rel');
+        $('[data-nm-link-label]').textContent = 'Pojdi na stran';
+      }
+      modal.showModal();
+    });
+  });
+  modal.querySelector('[data-news-close]')?.addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (e) => e.target === modal && modal.close());
+  modal.addEventListener('close', () => opener?.focus());
 </script>

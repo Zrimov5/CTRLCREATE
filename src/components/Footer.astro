@@ -1,11 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import OpenStatus from './OpenStatus.astro';
+import Doodle from './Doodle.astro';
+import RansomWord from './RansomWord.astro';
 import { site, officeHours, nav, JOIN_URL } from '../data/site';
 import { url } from '../lib/utils';
 const year = new Date().getFullYear();
 ---
 
+<div class="footer-torn" aria-hidden="true"><Doodle name="torn" /></div>
 <footer class="footer section--ink">
   <div class="container">
     <div class="footer__top">
@@ -64,7 +67,7 @@ const year = new Date().getFullYear();
     <div class="footer__cta">
       <div class="footer__cta-copy">
         <span class="footer__heart" aria-hidden="true"><Icon name="Heart" size={22} /></span>
-        <p>Še nisi član? Včlanitev vzame le nekaj minut.</p>
+        <p>Še nisi <RansomWord text="ČLAN" size="sm" seed={3} />? Včlanitev vzame 2 minuti.</p>
       </div>
       <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary">
         <Icon name="Heart" /> Včlani se zdaj
@@ -84,10 +87,18 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  .footer-torn {
+    position: relative;
+    z-index: 2;
+    color: var(--ink);
+    line-height: 0;
+    margin-top: -21px;
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
   .footer {
-    padding-block: clamp(56px, 8vw, 88px) 28px;
+    padding-block: clamp(48px, 7vw, 80px) 28px;
     font-size: 0.98rem;
-    border-top: 5px solid var(--kms);
   }
   .footer a {
     color: var(--cream);

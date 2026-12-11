@@ -371,6 +371,51 @@ p {
   font-family: var(--font-mono);
 }
 
+/* Izrezek iz časopisa / fanzina (za novice in poudarke) */
+.clipping {
+  position: relative;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--ink);
+  color: var(--ink);
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s ease;
+}
+.clipping::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -9px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+    linear-gradient(225deg, var(--ink) 50%, transparent 50%) 6px 0 / 12px 10px repeat-x;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.clipping:hover {
+  transform: translate(-3px, -4px) rotate(0deg) !important;
+  box-shadow: 8px 8px 0 var(--kms);
+}
+
+/* Časopisni izrezek za velike številke */
+.cutout-num {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  background: var(--kms);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  clip-path: polygon(2% 4%, 97% 0%, 100% 94%, 94% 100%, 0% 96%, 1% 10%);
+  filter: drop-shadow(4px 4px 0 #000);
+  transform: rotate(-3deg);
+}
+
 .text-red {
   color: var(--kms);
 }

@@ -13,45 +13,10 @@ import { url, fmt, isExternal } from '../lib/utils';
 
 const sortedEvents = [...events].sort((a, b) => a.start.localeCompare(b.start));
 const offers = [
-  {
-    icon: 'PartyPopper',
-    title: 'Dogodki in zabava',
-    text: 'Koncerti, stand-up, open mic, izleti in Ftrgatev – vsak teden se nekaj dogaja.',
-    href: '/dogodki/',
-    color: 'var(--kms)',
-    fg: '#fff',
-  },
-  {
-    icon: 'GraduationCap',
-    title: 'Znanje in kariera',
-    text: 'Torkova predavanja, KMŠ Tech in delavnice, ki te pripravijo na življenje po faksu.',
-    href: '/projekti/',
-    color: 'var(--c-znanje)',
-    fg: 'var(--ink)',
-  },
-  {
-    icon: 'HandHeart',
-    title: 'Skupnost in solidarnost',
-    text: 'Prostovoljske akcije, brezplačne inštrukcije in ekipa, na katero se lahko zaneseš.',
-    href: '/sodeluj/',
-    color: 'var(--c-solidarnost)',
-    fg: 'var(--ink)',
-  },
-  {
-    icon: 'Coffee',
-    title: 'Pisarna',
-    text: 'Coworking in kavarna v centru mesta – tvoj prostor za učenje, delo in druženje.',
-    href: '/pisarna/',
-    color: 'var(--sun)',
-    fg: 'var(--ink)',
-  },
-];
-
-const quickPaths = [
-  { icon: 'CircleCheck', label: 'Preveri pogoje za članstvo', href: '/clanstvo/#preveri' },
-  { icon: 'Calendar', label: 'Kaj se dogaja ta teden?', href: '/dogodki/' },
-  { icon: 'Coffee', label: 'Je Pisarna odprta zdaj?', href: '/pisarna/' },
-  { icon: 'Lightbulb', label: 'Predlagaj svojo idejo', href: '/sodeluj/#ideja' },
+  { icon: 'PartyPopper', n: '01', title: 'Dogodki & špili', text: 'Koncerti, stand-up, izleti in Ftrgatev.', href: '/dogodki/', color: 'var(--kms)', fg: '#fff' },
+  { icon: 'GraduationCap', n: '02', title: 'Znanje & kariera', text: 'Torkova predavanja, KMŠ Tech in delavnice.', href: '/projekti/', color: 'var(--c-znanje)', fg: 'var(--ink)' },
+  { icon: 'HandHeart', n: '03', title: 'Solidarnost', text: 'Dobrodelne akcije in brezplačne inštrukcije.', href: '/sodeluj/', color: 'var(--c-solidarnost)', fg: 'var(--ink)' },
+  { icon: 'Coffee', n: '04', title: 'Pisarna', text: 'Coworking, specialty kava in petkovi bendi.', href: '/pisarna/', color: 'var(--sun)', fg: 'var(--ink)' },
 ];
 
 const railAccents = [
@@ -64,6 +29,14 @@ const railAccents = [
   { bg: 'var(--c-sport)', fg: 'var(--ink)' },
   { bg: 'var(--kms)', fg: '#fff' },
 ];
+
+const topNews = news.slice(0, 3).map((n, idx) => ({
+  id: `news-${idx}`,
+  ...n,
+  dateLabel: fmt.date(n.date),
+  resolvedHref: isExternal(n.href) ? n.href : url(n.href),
+  external: isExternal(n.href),
+}));
 ---
 
 <Base>
@@ -76,7 +49,7 @@ const railAccents = [
           Študentski vsakdan.<br />Samo bolj <span class="hero__ransom"><RansomWord text="FTRGAN" size="hero" /><Doodle name="spark" class="hero__spark" /></span>
         </h1>
         <p class="lead">
-          <strong>KMŠ – Klub mariborskih študentov.</strong> Koncerti, predavanja, Pisarna in ekipa za študente ter dijake iz UE Maribor in Pesnice.
+          <strong>KMŠ – Klub mariborskih študentov.</strong> Koncerti, predavanja, Pisarna in ekipa za študente ter dijake Maribora in Pesnice.
         </p>
         <div class="hero__actions" data-join-cta>
           <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--primary btn--lg">
@@ -92,47 +65,21 @@ const railAccents = [
         </div>
       </div>
 
-      <div class="hero__visual" aria-hidden="false">
+      <div class="hero__visual">
         <Doodle name="star" class="hero__doodle hero__doodle--star" />
         <Doodle name="bolt" class="hero__doodle hero__doodle--bolt" />
         <figure class="hero__photo tape tape--red">
           <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" fetchpriority="high" decoding="async" />
         </figure>
-        <div class="hero__float hero__float--next card" data-next-event>
-          <div class="hero__float-top">
-            <span class="hero__float-label">NASLEDNJI DOGODEK //</span>
-            <span class="hero__float-soon" data-next-soon hidden></span>
-          </div>
-          <a href={url(`/dogodki/#${sortedEvents[0].id}`)} data-next-link>
-            <strong data-next-title>{sortedEvents[0].title}</strong>
-          </a>
-          <span class="hero__float-meta" data-next-meta>{fmt.date(sortedEvents[0].start)} · {fmt.time(sortedEvents[0].start)}</span>
-        </div>
         <button type="button" class="hero__float hero__float--heart" data-heart-burst aria-label="Pošlji ljubezen KMŠ-ju">
           <Icon name="Heart" size={34} />
         </button>
         <div class="hero__float hero__float--tag" data-heart-tag>pune ftrgana družina</div>
       </div>
     </div>
-
-    <div class="container">
-      <div class="quick-bar" aria-label="Hitri začetek za nove obiskovalce">
-        <span class="quick-bar__label"><Icon name="Zap" size={15} /> ZAČNI TUKAJ //</span>
-        <div class="quick-bar__links">
-          {
-            quickPaths.map((q) => (
-              <a href={url(q.href)} class="quick-pill">
-                <Icon name={q.icon} size={16} />
-                {q.label}
-              </a>
-            ))
-          }
-        </div>
-      </div>
-    </div>
   </section>
 
-  <!-- MARQUEE -->
+  <!-- TILTED RED PUNK MARQUEE -->
   <div class="marquee-wrap">
     <div class="marquee" aria-label={`Naše vrednote: ${values.join(', ')}`}>
       <div class="marquee__track" aria-hidden="true">
@@ -154,22 +101,22 @@ const railAccents = [
       <div class="section-head reveal">
         <div>
           <p class="eyebrow">01 // Kaj je KMŠ?</p>
-          <h2>Vse, kar naredi študij v Mariboru boljši.</h2>
+          <h2>Vse za <RansomWord text="BOLJŠI" seed={2} /> študentski vsakdan.</h2>
         </div>
         <a href={url('/o-nas/')} class="link-arrow">Spoznaj klub <Icon name="ArrowRight" /></a>
       </div>
       <div class="grid grid-4 offers">
         {
           offers.map((o, i) => (
-            <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; --accent-fg:${o.fg}; transition-delay:${i * 70}ms`}>
-              <span class="icon-badge" style="background:var(--accent); color:var(--accent-fg)">
-                <Icon name={o.icon} />
-              </span>
+            <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; --accent-fg:${o.fg}; transition-delay:${i * 60}ms`}>
+              <div class="offer__top">
+                <span class="icon-badge" style="background:var(--accent); color:var(--accent-fg)">
+                  <Icon name={o.icon} />
+                </span>
+                <span class="offer__num">{o.n} //</span>
+              </div>
               <h3>{o.title}</h3>
               <p>{o.text}</p>
-              <span class="offer__more">
-                Več <Icon name="ArrowRight" size={18} />
-              </span>
             </a>
           ))
         }
@@ -177,14 +124,26 @@ const railAccents = [
     </div>
   </section>
 
-  <!-- ŠTEVILKE -->
+  <!-- ŠTEVILKE (PUNK CUTOUT NUMBERS) -->
   <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section--ink stats">
     <div class="container stats__grid">
-      <div class="stat reveal"><strong data-count-to="25" data-count-suffix="+">25+</strong><span>let delovanja v Mariboru</span></div>
-      <div class="stat reveal"><strong data-count-to="2" data-count-suffix="×">2×</strong><span>na teden dogodek v Pisarni</span></div>
-      <div class="stat reveal"><strong data-count-to="8">8</strong><span>stalnih klubskih projektov</span></div>
-      <div class="stat reveal"><strong>∞</strong><span>prostora za tvoje ideje</span></div>
+      <div class="stat reveal">
+        <strong class="cutout-num cutout-num--red" data-count-to="25" data-count-suffix="+">25+</strong>
+        <span>let v Mariboru</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="cutout-num cutout-num--sun" data-count-to="2" data-count-suffix="×">2×</strong>
+        <span>tedensko v Pisarni</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="cutout-num cutout-num--cream" data-count-to="8">8</strong>
+        <span>stalnih projektov</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="cutout-num cutout-num--rose">∞</strong>
+        <span>prostora za ideje</span>
+      </div>
     </div>
   </section>
   <div class="torn-ink torn-ink--flip" aria-hidden="true"><Doodle name="torn" /></div>
@@ -203,7 +162,7 @@ const railAccents = [
         {sortedEvents.map((e) => <div class="reveal" data-start={e.start} data-end={e.end}><EventCard event={e} linkToPage /></div>)}
       </div>
       <div class="card upcoming-empty" data-upcoming-empty hidden>
-        <p>Nov program dogodkov je v pripravi! Poglej <a href={url('/dogodki/')}>arhiv in vrhunce leta</a> ali nam <a href={url('/sodeluj/#ideja')}>predlagaj svojo idejo</a>.</p>
+        <p>Nov program je v pripravi! Poglej <a href={url('/dogodki/')}>vrhunce leta</a> ali <a href={url('/sodeluj/#ideja')}>predlagaj idejo</a>.</p>
       </div>
     </div>
   </section>
@@ -215,8 +174,8 @@ const railAccents = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Projekti</p>
-          <h2>Od Lenta do božične večerje.</h2>
+          <p class="eyebrow">03 // Projekti</p>
+          <h2>Od <RansomWord text="LENTA" seed={4} /> do božične večerje.</h2>
         </div>
         <div class="rail-controls">
           <div class="rail-nav" aria-label="Pomik po projektih">
@@ -231,12 +190,14 @@ const railAccents = [
       {
         projects.map((p, i) => (
           <a href={url(`/projekti/#${p.id}`)} class="rail__item card card--hover">
-            <span class="chip">{p.area}</span>
-            <span class="icon-badge" style={`background:${railAccents[i % railAccents.length].bg}; color:${railAccents[i % railAccents.length].fg}`}>
-              <Icon name={p.icon} />
-            </span>
+            <div class="rail__top">
+              <span class="icon-badge" style={`background:${railAccents[i % railAccents.length].bg}; color:${railAccents[i % railAccents.length].fg}`}>
+                <Icon name={p.icon} />
+              </span>
+              <span class="rail__area">{p.area}</span>
+            </div>
             <h3>{p.title}</h3>
-            <p>{p.text}</p>
+            <p>{p.bullets[0]} · {p.bullets[1]}</p>
           </a>
         ))
       }
@@ -258,11 +219,9 @@ const railAccents = [
         </div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">Pisarna // Vetrinjska 30</p>
+        <p class="eyebrow">04 // Pisarna · Vetrinjska 30</p>
         <h2>Kava čez dan, <RansomWord text="ŠPILI" seed={3} /> v petek.</h2>
-        <p class="lead">
-          Coworking v centru mesta, specialty kava, torkova predavanja in petkovi koncerti mladih bendov.
-        </p>
+        <p class="lead">Coworking v centru mesta, dobra kava, torkova predavanja in petkovi koncerti mladih bendov.</p>
         <OpenStatus rules={pisarnaHours} />
         <div class="hero__actions">
           <a href={url('/pisarna/')} class="btn btn--ink">Spoznaj Pisarno <Icon name="ArrowRight" /></a>
@@ -271,75 +230,94 @@ const railAccents = [
     </div>
   </section>
 
-  <!-- NOVICE -->
+  <!-- NOVICE (PUNK NEWSPAPER CLIPPINGS — CLICK TO READ) -->
   <section class="section">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Novice in objave</p>
-          <h2>Sveže iz kluba.</h2>
+          <p class="eyebrow">05 // Novice & Razpisi</p>
+          <h2>Sveže iz <RansomWord text="KLUBA" seed={5} />.</h2>
         </div>
         <a href={url('/novice/')} class="link-arrow">Vse novice <Icon name="ArrowRight" /></a>
       </div>
-      <div class="grid grid-3">
+      <div class="grid grid-3 clippings-grid">
         {
-          news.slice(0, 3).map((n) => (
-            <a
-              href={isExternal(n.href) ? n.href : url(n.href)}
-              class="news card card--hover reveal"
-              target={isExternal(n.href) ? '_blank' : undefined}
-              rel={isExternal(n.href) ? 'noopener' : undefined}
+          topNews.map((n, i) => (
+            <button
+              type="button"
+              class:list={['news-clip clipping tape reveal', { 'tape--red': i === 0 }]}
+              style={`--tilt:${i === 0 ? '-1.6deg' : i === 1 ? '1.3deg' : '-1deg'}`}
+              data-news-open={n.id}
             >
-              <div class="news__top">
-                <span class="chip">{n.tag}</span>
-                <time datetime={n.date}>{fmt.date(n.date)}</time>
+              <div class="news-clip__meta">
+                <span class="stamp">{n.tag}</span>
+                <time datetime={n.date}>{fmt.day(n.date)}. {fmt.monthShort(n.date)}</time>
               </div>
               <h3>{n.title}</h3>
-              <p>{n.excerpt}</p>
-            </a>
+              <span class="news-clip__more">Preberi <Icon name="ArrowRight" size={16} /></span>
+            </button>
           ))
         }
       </div>
     </div>
   </section>
 
-  <!-- SODELUJ -->
+  <!-- SODELUJ (TAPED PUNK POSTERS) -->
   <section class="section section--tight">
     <div class="container grid grid-2">
-      <a href={url('/sodeluj/#aktivist')} class="cta-tile cta-tile--red card card--hover reveal">
-        <Icon name="Megaphone" size={40} />
-        <h3>Postani aktivist</h3>
-        <p>Organiziraj dogodke, fotografiraj, snemaj, oblikuj ali piši. Pridobi izkušnje, reference in prijatelje za vse življenje.</p>
-        <span class="link-arrow">Pridruži se ekipi <Icon name="ArrowRight" /></span>
+      <a href={url('/sodeluj/#aktivist')} class="cta-tile cta-tile--red card card--hover tape reveal">
+        <Doodle name="star" class="cta-tile__doodle" />
+        <span class="cta-tile__kicker">PRIDRUŽI SE EKIPI //</span>
+        <h3>Postani <RansomWord text="AKTIVIST" size="section" seed={1} /></h3>
+        <p>Dogodki, foto, video, oblikovanje ali PR — izkušnje in prijatelji za vse življenje.</p>
+        <span class="link-arrow">Gremo <Icon name="ArrowRight" /></span>
       </a>
-      <a href={url('/sodeluj/#ideja')} class="cta-tile card card--hover reveal" style="--bg:var(--sun)">
-        <Icon name="Lightbulb" size={40} />
-        <h3>Imaš idejo za dogodek?</h3>
-        <p>Predavanje, koncert, izlet ali dobrodelna akcija – povej nam, kaj pogrešaš, in skupaj jo izpeljemo.</p>
-        <span class="link-arrow">Predlagaj idejo <Icon name="ArrowRight" /></span>
+      <a href={url('/sodeluj/#ideja')} class="cta-tile card card--hover tape tape--red reveal" style="--bg:var(--sun)">
+        <Doodle name="spark" class="cta-tile__doodle" />
+        <span class="cta-tile__kicker">DIY PROGRAM //</span>
+        <h3>Imaš <RansomWord text="IDEJO" size="section" seed={4} />?</h3>
+        <p>Koncert, predavanje, izlet ali dobrodelna akcija — povej in izpeljemo skupaj.</p>
+        <span class="link-arrow">Predlagaj <Icon name="ArrowRight" /></span>
       </a>
     </div>
   </section>
+
+  <!-- NEWS READER MODAL -->
+  <dialog class="news-modal" data-news-modal aria-labelledby="nm-title">
+    <div class="news-modal__inner">
+      <button type="button" class="news-modal__close" data-news-close aria-label="Zapri objavo"><Icon name="X" /></button>
+      <div class="news-modal__meta">
+        <span class="stamp" data-nm-tag></span>
+        <time data-nm-date></time>
+      </div>
+      <h2 id="nm-title" data-nm-title></h2>
+      <p class="news-modal__body" data-nm-excerpt></p>
+      <a href="#" class="btn btn--primary" data-nm-link>
+        <span data-nm-link-label>Odpri objavo</span> <Icon name="ArrowUpRight" size={18} />
+      </a>
+    </div>
+  </dialog>
+  <script type="application/json" id="home-news-data" set:html={JSON.stringify(topNews)} />
 </Base>
 
 <style>
   .hero {
     position: relative;
-    padding-block: clamp(36px, 6vw, 76px) clamp(40px, 6vw, 76px);
+    padding-block: clamp(32px, 5vw, 68px) clamp(40px, 6vw, 72px);
     overflow: hidden;
     background-image:
-      radial-gradient(circle at 82% 35%, rgba(198, 43, 46, 0.12), transparent 46%),
-      radial-gradient(rgba(198, 43, 46, 0.11) 1.5px, transparent 1.5px);
+      radial-gradient(circle at 82% 35%, rgba(198, 43, 46, 0.11), transparent 46%),
+      radial-gradient(rgba(198, 43, 46, 0.1) 1.5px, transparent 1.5px);
     background-size: auto, 26px 26px;
   }
   .hero__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 68px);
     align-items: center;
   }
   .hero__sticker {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .hero h1 {
     font-size: clamp(2.5rem, 6.2vw, 4.9rem);
@@ -357,6 +335,12 @@ const railAccents = [
     width: 44px;
     color: var(--kms);
     transform: rotate(12deg);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 26px;
   }
   .hero__hand {
     display: inline-flex;
@@ -377,143 +361,60 @@ const railAccents = [
     color: var(--kms);
     transform: rotate(36deg) scaleY(-1);
   }
+
+  .hero__visual {
+    position: relative;
+    padding: 20px 14px 28px;
+  }
   .hero__visual :global(.hero__doodle) {
     position: absolute;
     z-index: 3;
   }
   .hero__visual :global(.hero__doodle--star) {
-    bottom: 24px;
-    right: -6px;
-    width: 42px;
+    bottom: 8px;
+    right: -4px;
+    width: 44px;
     color: var(--kms);
     transform: rotate(16deg);
   }
   .hero__visual :global(.hero__doodle--bolt) {
     top: -6px;
-    left: 16px;
+    left: 14px;
     width: 30px;
     color: var(--ink);
     transform: rotate(-18deg);
   }
-  .torn-ink {
-    color: var(--ink);
-    line-height: 0;
-    margin-bottom: -1px;
-  }
-  .torn-ink--flip {
-    margin-bottom: 0;
-    margin-top: -1px;
-    transform: scaleY(-1);
-  }
-  .h-with-doodle {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .h-with-doodle :global(.inline-doodle) {
-    width: 28px;
-    color: var(--kms);
-    transform: rotate(10deg);
-  }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 28px;
-  }
-
-  .hero__visual {
-    position: relative;
-    padding: 24px 12px 48px;
-  }
   .hero__photo {
     margin: 0;
     border: var(--border);
-    border-radius: 18px;
+    border-radius: 14px;
     box-shadow: 9px 9px 0 var(--kms);
     transform: rotate(2deg);
-    aspect-ratio: 4 / 3.4;
+    aspect-ratio: 4 / 3.2;
     background: var(--ink);
   }
   .hero__photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 16px;
+    border-radius: 12px;
     filter: contrast(1.06) saturate(1.08);
     transition: filter 0.25s ease;
   }
   .hero__photo:hover img {
-    filter: contrast(1.12) saturate(1.16);
+    filter: contrast(1.12) saturate(1.15);
   }
   .hero__float {
     position: absolute;
-  }
-  .hero__float--next {
-    left: -8px;
-    bottom: 0;
-    max-width: 310px;
-    padding: 14px 18px;
-    border-left: 8px solid var(--kms);
-    border-top: var(--border);
-    transform: rotate(-2.5deg);
-    display: grid;
-    gap: 4px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .hero__float--next:hover {
-    transform: rotate(-1deg) translateY(-3px);
-    box-shadow: var(--shadow-lg);
-  }
-  .hero__float-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .hero__float-soon {
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: var(--kms);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .hero__float-soon[hidden] {
-    display: none;
-  }
-  .hero__float--next a {
-    text-decoration: none;
-    font-family: var(--font-display);
-    line-height: 1.2;
-  }
-  .hero__float--next a:hover {
-    color: var(--kms);
-  }
-  .hero__float-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--kms);
-  }
-  .hero__float-meta {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--muted);
+    z-index: 4;
   }
   .hero__float--heart {
-    top: 0;
+    top: 2px;
     right: 0;
     display: grid;
     place-items: center;
-    width: 76px;
-    height: 76px;
+    width: 72px;
+    height: 72px;
     padding: 0;
     border: var(--border);
     border-radius: 50%;
@@ -550,79 +451,25 @@ const railAccents = [
     }
   }
   .hero__float--tag {
-    left: -6px;
-    top: 44px;
-    padding: 8px 14px;
+    left: -4px;
+    bottom: 8px;
+    padding: 7px 14px;
     border: var(--border);
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--sun);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-weight: 800;
-    transform: rotate(-6deg);
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
     box-shadow: 3px 3px 0 var(--ink);
     transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
   .hero__float--tag.is-hyped {
     background: var(--kms);
     color: #fff;
-    transform: rotate(-3deg) scale(1.06);
+    transform: rotate(-2deg) scale(1.06);
   }
-
-  .quick-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-    margin-top: clamp(28px, 4vw, 48px);
-    padding: 12px 16px;
-    border: var(--border);
-    border-radius: 20px;
-    background: var(--paper);
-    box-shadow: var(--shadow);
-  }
-  .quick-bar__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: var(--ink);
-    color: var(--sun);
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-  }
-  .quick-bar__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    flex: 1;
-  }
-  .quick-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    background: var(--cream);
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-  }
-  .quick-pill :global(svg) {
-    color: var(--kms);
-    flex-shrink: 0;
-  }
-  .quick-pill:hover {
-    background: var(--kms-50);
-    color: var(--kms-600);
-    transform: translateY(-2px);
-  }
-
   @keyframes beat {
     0%,
     100% {
@@ -686,27 +533,43 @@ const railAccents = [
   .offer {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     text-decoration: none;
   }
-  .offer .icon-badge {
-    margin-bottom: 12px;
+  .offer__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .offer__num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--kms);
+  }
+  .offer h3 {
+    margin: 0;
   }
   .offer p {
     color: var(--ink-2);
-    flex: 1;
+    font-size: 0.94rem;
+    margin: 0;
   }
-  .offer__more {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    font-family: var(--font-display);
-  }
-  .offer:hover .offer__more {
+  .offer:hover h3 {
     color: var(--kms);
   }
 
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
+  .torn-ink--flip {
+    margin-bottom: 0;
+    margin-top: -1px;
+    transform: scaleY(-1);
+  }
   .stats {
     padding-block: clamp(44px, 6vw, 68px);
     background-image: radial-gradient(rgba(198, 43, 46, 0.22) 1.5px, transparent 1.5px);
@@ -715,33 +578,65 @@ const railAccents = [
   .stats__grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
+    gap: 24px;
   }
   .stat {
-    display: grid;
-    gap: 6px;
-    padding: 20px 22px;
-    border: 2px solid rgba(251, 245, 236, 0.16);
-    border-left: 5px solid var(--kms);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
   .stat strong {
-    font-family: var(--font-display);
-    font-size: clamp(2.6rem, 5vw, 4rem);
-    line-height: 1;
-    color: var(--sun);
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem);
   }
-  .stat:nth-child(odd) strong {
-    color: var(--kms-400);
+  .cutout-num--red {
+    background: var(--kms);
+    color: #fff;
+    transform: rotate(-4deg);
+  }
+  .cutout-num--sun {
+    background: var(--sun);
+    color: var(--ink);
+    transform: rotate(3deg);
+  }
+  .cutout-num--cream {
+    background: var(--cream);
+    color: var(--ink);
+    transform: rotate(-2.5deg);
+  }
+  .cutout-num--rose {
+    background: var(--kms-100);
+    color: var(--kms-600);
+    transform: rotate(4deg);
   }
   .stat span {
-    opacity: 0.88;
-    font-size: 0.96rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+  }
+  @media (max-width: 760px) {
+    .stats__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .h-with-doodle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .h-with-doodle :global(.inline-doodle) {
+    width: 28px;
+    color: var(--kms);
+    transform: rotate(10deg);
   }
   .upcoming-empty {
     text-align: center;
-    padding: 32px;
+    padding: 28px;
     background: var(--kms-50);
   }
   .upcoming-empty[hidden] {
@@ -749,11 +644,6 @@ const railAccents = [
   }
   .upcoming-empty p {
     margin: 0;
-  }
-  @media (max-width: 760px) {
-    .stats__grid {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 
   .rail-controls {
@@ -791,8 +681,8 @@ const railAccents = [
   .rail {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(280px, 320px);
-    gap: 20px;
+    grid-auto-columns: minmax(260px, 290px);
+    gap: 18px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
@@ -803,23 +693,6 @@ const railAccents = [
   .rail::-webkit-scrollbar {
     display: none;
   }
-  .rail-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--cream-2);
-    border: 1.5px solid var(--ink);
-    overflow: hidden;
-    margin-top: 6px;
-    max-width: 240px;
-  }
-  .rail-bar__fill {
-    display: block;
-    height: 100%;
-    width: 30%;
-    background: var(--kms);
-    border-radius: 999px;
-    transition: width 0.15s ease, transform 0.15s ease;
-  }
   .rail__item {
     scroll-snap-align: start;
     display: flex;
@@ -827,16 +700,44 @@ const railAccents = [
     gap: 10px;
     text-decoration: none;
   }
-  .rail__item .chip {
-    align-self: flex-start;
+  .rail__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
-  .rail__item p {
-    color: var(--ink-2);
-    font-size: 0.98rem;
-    margin: 0;
+  .rail__area {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
   .rail__item h3 {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
+  }
+  .rail__item p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .rail-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--cream-2);
+    border: 1.5px solid var(--ink);
+    overflow: hidden;
+    margin-top: 6px;
+    max-width: 220px;
+  }
+  .rail-bar__fill {
+    display: block;
+    height: 100%;
+    width: 30%;
+    background: var(--kms);
+    border-radius: 999px;
+    transition: width 0.15s ease;
   }
 
   .pisarna-teaser__grid {
@@ -854,7 +755,7 @@ const railAccents = [
     width: 78%;
     aspect-ratio: 3 / 2;
     border: var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     box-shadow: var(--shadow-lg);
     background: var(--ink);
   }
@@ -862,7 +763,7 @@ const railAccents = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 14px;
+    border-radius: 12px;
   }
   .ph--a {
     top: 0;
@@ -878,39 +779,69 @@ const railAccents = [
     margin-top: 4px;
   }
 
-  .news {
+  /* ---------- PUNK NEWSPAPER NEWS CLIPPINGS ---------- */
+  .clippings-grid {
+    padding-top: 10px;
+  }
+  .news-clip {
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
-    text-decoration: none;
+    gap: 14px;
+    padding: 26px 22px 22px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(23, 18, 15, 0.04) 28px),
+      var(--paper);
+    transform: rotate(var(--tilt, 0deg));
   }
-  .news__top {
+  .news-clip__meta {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-size: 0.85rem;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
     color: var(--muted);
   }
-  .news h3 {
-    font-size: 1.2rem;
-  }
-  .news p {
-    color: var(--ink-2);
-    font-size: 0.96rem;
+  .news-clip h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.24rem;
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
     margin: 0;
   }
-  .news:hover h3 {
+  .news-clip:hover h3 {
+    color: var(--kms);
+  }
+  .news-clip__more {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1.5px dashed rgba(23, 18, 15, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
     color: var(--kms);
   }
 
+  /* ---------- TAPED PUNK POSTERS ---------- */
   .cta-tile {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     background: var(--bg);
     text-decoration: none;
-    padding: clamp(24px, 4vw, 40px);
+    padding: clamp(28px, 4vw, 42px);
+    overflow: visible;
   }
   .cta-tile--red {
     background: var(--kms);
@@ -924,13 +855,91 @@ const railAccents = [
   .cta-tile--red:hover .link-arrow {
     color: var(--sun);
   }
+  .cta-tile__kicker {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+  }
   .cta-tile h3 {
     font-size: clamp(1.6rem, 3vw, 2.2rem);
-    margin-top: 10px;
+    line-height: 1.15;
+    margin: 2px 0 4px;
+  }
+  .cta-tile p {
+    margin: 0;
+    max-width: 40ch;
   }
   .cta-tile .link-arrow {
     align-self: flex-start;
     margin-top: 8px;
+  }
+  .cta-tile :global(.cta-tile__doodle) {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 38px;
+    color: var(--sun);
+    opacity: 0.85;
+    transform: rotate(12deg);
+  }
+  .cta-tile:not(.cta-tile--red) :global(.cta-tile__doodle) {
+    color: var(--kms);
+  }
+
+  /* ---------- NEWS MODAL ---------- */
+  .news-modal {
+    width: min(560px, calc(100vw - 32px));
+    padding: 0;
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .news-modal::backdrop {
+    background: rgba(23, 18, 15, 0.58);
+    backdrop-filter: blur(3px);
+  }
+  .news-modal__inner {
+    position: relative;
+    padding: clamp(24px, 4vw, 34px);
+    border-top: 8px solid var(--kms);
+  }
+  .news-modal__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .news-modal__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .news-modal h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+    line-height: 1.2;
+    padding-right: 36px;
+    margin-bottom: 14px;
+  }
+  .news-modal__body {
+    color: var(--ink-2);
+    margin-bottom: 22px;
   }
 
   @media (max-width: 920px) {
@@ -939,19 +948,16 @@ const railAccents = [
       grid-template-columns: 1fr;
     }
     .hero__visual {
-      max-width: 560px;
+      max-width: 540px;
     }
   }
   @media (max-width: 480px) {
     .hero__actions .btn {
       width: 100%;
     }
-    .hero__float--next {
-      max-width: 230px;
-    }
     .hero__float--heart {
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
     }
   }
 </style>
@@ -962,46 +968,51 @@ const railAccents = [
     const limit = Number(wrap.dataset.limit || 99);
     const now = Date.now();
     let shown = 0;
-    let first: HTMLElement | null = null;
     wrap.querySelectorAll<HTMLElement>('[data-end]').forEach((el) => {
       const upcoming = new Date(el.dataset.end!).getTime() > now;
       const show = upcoming && shown < limit;
       el.hidden = !show;
-      if (show) {
-        shown++;
-        first ??= el;
-      }
+      if (show) shown++;
     });
     const emptyEl = document.querySelector<HTMLElement>('[data-upcoming-empty]');
     if (emptyEl) emptyEl.hidden = shown > 0;
-
-    // Posodobi plavajočo kartico "Naslednji dogodek" v heroju.
-    const next = first?.querySelector('article');
-    const card = document.querySelector<HTMLElement>('[data-next-event]');
-    if (card && next && first) {
-      const link = next.querySelector('a');
-      card.querySelector('[data-next-title]')!.textContent = link?.textContent ?? '';
-      card.querySelector<HTMLAnchorElement>('[data-next-link]')!.href = link?.getAttribute('href') ?? '#';
-      const meta = next.querySelectorAll('.ev__meta li');
-      const dateStr = (meta[0]?.textContent?.replace('Datum:', '').trim() ?? '').replace(/^./, (c) => c.toUpperCase());
-      const timeStr = meta[1]?.textContent?.split('–')[0].trim() ?? '';
-      card.querySelector('[data-next-meta]')!.textContent = `${dateStr} · ${timeStr}`;
-
-      const soonEl = card.querySelector<HTMLElement>('[data-next-soon]');
-      const start = new Date(first.dataset.start!);
-      const todayStart = new Date();
-      todayStart.setHours(0, 0, 0, 0);
-      const evDay = new Date(start);
-      evDay.setHours(0, 0, 0, 0);
-      const days = Math.round((evDay.getTime() - todayStart.getTime()) / 86_400_000);
-      if (soonEl && days >= 0 && days <= 14) {
-        soonEl.textContent = days === 0 ? 'Danes!' : days === 1 ? 'Jutri!' : `Čez ${days} dni`;
-        soonEl.hidden = false;
-      }
-    } else if (card && shown === 0) {
-      card.hidden = true;
-    }
   });
+
+  // Zine bralnik novic ob kliku na izrezek.
+  type NewsRec = { id: string; title: string; tag: string; dateLabel: string; excerpt: string; resolvedHref: string; external: boolean };
+  const newsData: NewsRec[] = JSON.parse(document.getElementById('home-news-data')?.textContent || '[]');
+  const newsById = new Map(newsData.map((n) => [n.id, n]));
+  const nModal = document.querySelector<HTMLDialogElement>('[data-news-modal]');
+  if (nModal) {
+    let opener: HTMLElement | null = null;
+    const $n = (s: string) => nModal.querySelector<HTMLElement>(s)!;
+    document.querySelectorAll<HTMLButtonElement>('[data-news-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = newsById.get(btn.dataset.newsOpen!);
+        if (!item) return;
+        opener = btn;
+        $n('[data-nm-tag]').textContent = item.tag;
+        $n('[data-nm-date]').textContent = item.dateLabel;
+        $n('[data-nm-title]').textContent = item.title;
+        $n('[data-nm-excerpt]').textContent = item.excerpt;
+        const link = nModal.querySelector<HTMLAnchorElement>('[data-nm-link]')!;
+        link.href = item.resolvedHref;
+        if (item.external) {
+          link.target = '_blank';
+          link.rel = 'noopener';
+          $n('[data-nm-link-label]').textContent = 'Odpri uradno objavo';
+        } else {
+          link.removeAttribute('target');
+          link.removeAttribute('rel');
+          $n('[data-nm-link-label]').textContent = 'Pojdi na stran';
+        }
+        nModal.showModal();
+      });
+    });
+    nModal.querySelector('[data-news-close]')?.addEventListener('click', () => nModal.close());
+    nModal.addEventListener('click', (e) => e.target === nModal && nModal.close());
+    nModal.addEventListener('close', () => opener?.focus());
+  }
 
   // Igriv srček v heroju: ob kliku spusti nekaj rdečih srčkov.
   const heartBtn = document.querySelector<HTMLButtonElement>('[data-heart-burst]');
@@ -1074,8 +1085,8 @@ const railAccents = [
         fill.style.width = `${22 + pct * 78}%`;
       }
     };
-    prevBtn?.addEventListener('click', () => rail.scrollBy({ left: -340, behavior: 'smooth' }));
-    nextBtn?.addEventListener('click', () => rail.scrollBy({ left: 340, behavior: 'smooth' }));
+    prevBtn?.addEventListener('click', () => rail.scrollBy({ left: -310, behavior: 'smooth' }));
+    nextBtn?.addEventListener('click', () => rail.scrollBy({ left: 310, behavior: 'smooth' }));
     rail.addEventListener('scroll', syncRail, { passive: true });
     window.addEventListener('resize', syncRail, { passive: true });
     syncRail();

@@ -13,18 +13,16 @@ const cat = categories[e.category];
 
 <article class="ev card card--hover" id={linkToPage ? undefined : e.id} data-category={e.category} data-event-id={e.id} style={`--cat:${cat.color}`}>
   <div class="ev__stub" aria-hidden="true">
-    <div class="ev__date">
-      <span class="ev__day">{fmt.day(e.start)}</span>
-      <span class="ev__mon">{fmt.monthShort(e.start)}</span>
-    </div>
-    <span class="ev__time-tag">{fmt.time(e.start)}</span>
+    <span class="ev__day">{fmt.day(e.start)}</span>
+    <span class="ev__mon">{fmt.monthShort(e.start)}</span>
   </div>
+
   <div class="ev__body">
-    <div class="ev__chips">
-      <span class="chip ev__cat">{cat.label}</span>
-      <span class="chip chip--red ev__soon" data-countdown={e.start} data-countdown-end={e.end} hidden></span>
-      {e.membersOnly && <span class="chip chip--rose"><Icon name="Heart" /> Člani</span>}
+    <div class="ev__top">
+      <span class="ev__tag">{cat.label}</span>
+      <span class="ev__soon" data-countdown={e.start} data-countdown-end={e.end} hidden></span>
     </div>
+
     <h3 class="ev__title">
       {
         linkToPage ? (
@@ -34,23 +32,22 @@ const cat = categories[e.category];
         )
       }
     </h3>
-    <p class="ev__excerpt">{e.excerpt}</p>
-    <ul class="ev__meta">
-      <li class="sr-only">Datum: {fmt.weekday(e.start)}, {fmt.date(e.start)}</li>
-      <li><Icon name="Clock" size={15} /> {fmt.time(e.start)} – {fmt.time(e.end)}</li>
-      <li><Icon name="MapPin" size={15} /> {e.location.split(',')[0]}</li>
-      <li class="ev__price"><Icon name="Ticket" size={15} /> {e.price}</li>
-    </ul>
+
+    <div class="ev__foot">
+      <span>{fmt.time(e.start)} · {e.location.split(',')[0]}</span>
+      <span class="ev__go" aria-hidden="true"><Icon name="ArrowRight" size={16} /></span>
+    </div>
   </div>
 </article>
 
 <style>
   .ev {
     display: grid;
-    grid-template-columns: 92px 1fr;
+    grid-template-columns: 82px 1fr;
     gap: 0;
     padding: 0;
     height: 100%;
+    border-radius: 8px;
     overflow: hidden;
   }
   .ev__stub {
@@ -59,79 +56,83 @@ const cat = categories[e.category];
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 18px 10px;
+    padding: 16px 8px;
     background: var(--cat);
     border-right: 2px dashed var(--ink);
+    line-height: 1;
+    text-align: center;
   }
   .ev__stub::before,
   .ev__stub::after {
     content: '';
     position: absolute;
-    right: -9px;
-    width: 16px;
-    height: 16px;
+    right: -8px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: var(--cream);
     border: var(--border);
     z-index: 2;
   }
   .ev__stub::before {
-    top: -10px;
+    top: -9px;
   }
   .ev__stub::after {
-    bottom: -10px;
-  }
-  .ev__date {
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    line-height: 1;
-    text-align: center;
+    bottom: -9px;
   }
   .ev__day {
-    font-size: 2.2rem;
+    font-family: var(--font-display);
+    font-size: 2.1rem;
     font-weight: 800;
     letter-spacing: -0.04em;
   }
   .ev__mon {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-top: 3px;
-  }
-  .ev__time-tag {
-    padding: 2px 7px;
-    border: 1.5px solid var(--ink);
-    border-radius: 4px;
-    background: var(--paper);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
+    margin-top: 4px;
   }
   .ev__body {
     display: flex;
     flex-direction: column;
-    padding: clamp(16px, 2.2vw, 22px);
+    gap: 10px;
+    padding: 16px 18px;
   }
-  .ev__chips {
+  .ev__top {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ev__tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ev__soon {
+    padding: 2px 8px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--kms);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
   }
   .ev__soon[hidden] {
     display: none;
   }
-  .ev__cat {
-    background: var(--cream);
-  }
   .ev__title {
-    font-size: 1.24rem;
-    line-height: 1.15;
-    margin-bottom: 6px;
+    font-size: 1.18rem;
+    line-height: 1.18;
+    margin: 0;
   }
   .ev__link {
     all: unset;
@@ -142,48 +143,35 @@ const cat = categories[e.category];
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--radius);
   }
   .ev__link:focus-visible::after {
     outline: 3px solid var(--kms);
     outline-offset: 3px;
   }
-  .ev:hover .ev__title {
+  .ev:hover .ev__title,
+  .ev:hover .ev__go {
     color: var(--kms);
   }
-  .ev__excerpt {
-    color: var(--ink-2);
-    font-size: 0.92rem;
-    margin-bottom: 12px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .ev__meta {
-    list-style: none;
-    padding: 10px 0 0;
-    margin: auto 0 0;
+  .ev__foot {
+    margin-top: auto;
+    padding-top: 10px;
     border-top: 1.5px dashed rgba(23, 18, 15, 0.18);
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: var(--muted);
   }
-  .ev__meta li {
+  .ev__go {
     display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .ev__price {
     color: var(--ink);
+    transition: transform 0.15s ease, color 0.15s ease;
   }
-  .ev__meta :global(svg) {
-    flex-shrink: 0;
-    color: var(--kms);
+  .ev:hover .ev__go {
+    transform: translateX(3px);
   }
   @media (max-width: 440px) {
     .ev {
@@ -191,7 +179,8 @@ const cat = categories[e.category];
     }
     .ev__stub {
       flex-direction: row;
-      justify-content: space-between;
+      gap: 8px;
+      justify-content: flex-start;
       padding: 10px 16px;
       border-right: 0;
       border-bottom: 2px dashed var(--ink);
@@ -200,13 +189,11 @@ const cat = categories[e.category];
     .ev__stub::after {
       display: none;
     }
-    .ev__date {
-      grid-auto-flow: column;
-      gap: 6px;
-      align-items: baseline;
-    }
     .ev__day {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
+    }
+    .ev__mon {
+      margin: 0;
     }
   }
 </style>
