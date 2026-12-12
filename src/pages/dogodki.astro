@@ -28,10 +28,19 @@ const eventData = sorted.map((e) => ({
 
 <Base title="Dogodki" description="Napovednik dogodkov Kluba mariborskih študentov: koncerti, predavanja, izleti in dobrodelne akcije.">
   <PageHero
-    eyebrow="Napovednik // Špili & Dogodki"
+    eyebrow="Napovednik"
     lead="Koncerti, predavanja, izleti in dobrodelne akcije — dodaj v koledar z enim klikom."
   >
     <Fragment slot="title">Vsak teden <RansomWord text="ŠPILI" size="hero" seed={2} /> in dogodki.</Fragment>
+    <div slot="aside" class="hero-aside">
+      <figure class="hero-pic tape tape--red">
+        <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" decoding="async" />
+      </figure>
+      <div class="hand-note hero-note" aria-hidden="true">
+        <Doodle name="arrow-up-left" class="hero-note__arrow" />
+        <span>vstop za člane ugodneje!</span>
+      </div>
+    </div>
   </PageHero>
 
   <section class="section section--tight events-section">
@@ -110,7 +119,7 @@ const eventData = sorted.map((e) => ({
       </div>
       <figure class="hl-photo tape tape--red">
         <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" loading="lazy" decoding="async" />
-        <figcaption>FTRGATEV // pune ftrgana družina v akciji.</figcaption>
+        <figcaption>Ftrgatev – pune ftrgana družina v akciji.</figcaption>
       </figure>
     </div>
   </section>
@@ -142,6 +151,34 @@ const eventData = sorted.map((e) => ({
 </Base>
 
 <style>
+  .hero-aside {
+    position: relative;
+    padding-top: 10px;
+  }
+  .hero-pic {
+    margin: 0;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-red-lg);
+    transform: rotate(2deg);
+    background: var(--ink);
+  }
+  .hero-pic img {
+    aspect-ratio: 4 / 2.9;
+    object-fit: cover;
+    width: 100%;
+    border-radius: 14px;
+  }
+  .hero-note {
+    margin-top: 8px;
+    margin-left: 24px;
+    align-items: flex-end;
+    transform: rotate(-2deg);
+  }
+  .hero-note :global(.hero-note__arrow) {
+    width: 40px;
+    margin-bottom: 3px;
+  }
   .events-section {
     padding-top: 0;
   }
@@ -235,10 +272,11 @@ const eventData = sorted.map((e) => ({
   .month__title::after {
     content: '';
     flex: 1;
-    height: 3px;
+    height: 8px;
     background: var(--kms);
-    opacity: 0.35;
-    border-radius: 2px;
+    -webkit-mask: var(--zigzag-line) left center / 24px 8px repeat-x;
+    mask: var(--zigzag-line) left center / 24px 8px repeat-x;
+    opacity: 0.65;
   }
   .empty {
     text-align: center;
@@ -324,8 +362,20 @@ const eventData = sorted.map((e) => ({
   }
   .ev-modal__inner {
     position: relative;
-    padding: clamp(24px, 4vw, 36px);
-    border-top: 12px solid var(--evm-cat, var(--kms));
+    padding: clamp(28px, 4vw, 38px) clamp(24px, 4vw, 36px) clamp(24px, 4vw, 36px);
+  }
+  .ev-modal__inner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--evm-cat, var(--kms));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
   }
   .ev-modal h2 {
     font-size: clamp(1.6rem, 4vw, 2.2rem);

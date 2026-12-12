@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import RansomWord from '../components/RansomWord.astro';
 import Doodle from '../components/Doodle.astro';
-import { site } from '../data/site';
+import { site, photos } from '../data/site';
 
 const areas = [
   { icon: 'CalendarCheck', t: 'Organizacija dogodkov' },
@@ -27,7 +27,7 @@ const opportunities = [
 
 <Base title="Sodeluj" description="Postani aktivist, prostovoljec ali predlagaj svojo idejo za dogodek pri Klubu mariborskih študentov.">
   <PageHero
-    eyebrow="Priložnosti // DIY"
+    eyebrow="Priložnosti za mlade"
     lead="Postani aktivist, pomagaj kot prostovoljec ali predlagaj dogodek — pomagamo ti ga izpeljati."
   >
     <Fragment slot="title">Ne samo obiskuj.<br /><RansomWord text="SOUSTVARJAJ" size="section" seed={2} /></Fragment>
@@ -36,6 +36,16 @@ const opportunities = [
       <a href="#priloznosti" class="btn btn--sm"><Icon name="Star" /> Priložnosti</a>
       <a href="#ideja" class="btn btn--sm btn--sun"><Icon name="Lightbulb" /> Predlagaj idejo</a>
     </nav>
+    <div slot="aside" class="hero-aside">
+      <figure class="hero-pic tape tape--red">
+        <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" decoding="async" />
+      </figure>
+      <div class="hand-note hero-note" aria-hidden="true">
+        <Doodle name="arrow-up-left" class="hero-note__arrow" />
+        <span>pridi v našo ekipo!</span>
+        <Doodle name="heart" class="hero-note__heart" />
+      </div>
+    </div>
   </PageHero>
 
   <!-- AKTIVIST -->
@@ -172,6 +182,37 @@ const opportunities = [
 </Base>
 
 <style>
+  .hero-aside {
+    position: relative;
+    padding-top: 10px;
+  }
+  .hero-pic {
+    margin: 0;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    transform: rotate(2.5deg);
+    background: var(--ink);
+  }
+  .hero-pic img {
+    width: 100%;
+    aspect-ratio: 4 / 2.9;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+  .hero-note {
+    margin-top: 8px;
+    margin-left: 24px;
+    align-items: flex-end;
+    transform: rotate(-2deg);
+  }
+  .hero-note :global(.hero-note__arrow) {
+    width: 40px;
+    margin-bottom: 3px;
+  }
+  .hero-note :global(.hero-note__heart) {
+    width: 24px;
+  }
   .jump {
     display: flex;
     flex-wrap: wrap;

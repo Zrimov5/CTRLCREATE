@@ -13,10 +13,10 @@ import { url, fmt, isExternal } from '../lib/utils';
 
 const sortedEvents = [...events].sort((a, b) => a.start.localeCompare(b.start));
 const offers = [
-  { icon: 'PartyPopper', n: '01', title: 'Dogodki & špili', text: 'Koncerti, stand-up, izleti in Ftrgatev.', href: '/dogodki/', color: 'var(--kms)', fg: '#fff' },
-  { icon: 'GraduationCap', n: '02', title: 'Znanje & kariera', text: 'Torkova predavanja, KMŠ Tech in delavnice.', href: '/projekti/', color: 'var(--c-znanje)', fg: 'var(--ink)' },
-  { icon: 'HandHeart', n: '03', title: 'Solidarnost', text: 'Dobrodelne akcije in brezplačne inštrukcije.', href: '/sodeluj/', color: 'var(--c-solidarnost)', fg: 'var(--ink)' },
-  { icon: 'Coffee', n: '04', title: 'Pisarna', text: 'Coworking, specialty kava in petkovi bendi.', href: '/pisarna/', color: 'var(--sun)', fg: 'var(--ink)' },
+  { icon: 'PartyPopper', title: 'Dogodki & špili', text: 'Koncerti, stand-up, izleti in Ftrgatev.', href: '/dogodki/', color: 'var(--kms)', fg: '#fff' },
+  { icon: 'GraduationCap', title: 'Znanje & kariera', text: 'Torkova predavanja, KMŠ Tech in delavnice.', href: '/projekti/', color: 'var(--c-znanje)', fg: 'var(--ink)' },
+  { icon: 'HandHeart', title: 'Solidarnost', text: 'Dobrodelne akcije in brezplačne inštrukcije.', href: '/sodeluj/', color: 'var(--c-solidarnost)', fg: 'var(--ink)' },
+  { icon: 'Coffee', title: 'Pisarna', text: 'Coworking, specialty kava in petkovi bendi.', href: '/pisarna/', color: 'var(--sun)', fg: 'var(--ink)' },
 ];
 
 const railAccents = [
@@ -44,7 +44,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__copy">
-        <span class="sticker sticker--red hero__sticker">MARIBOR // 25+ LET</span>
+        <span class="sticker sticker--red hero__sticker">25+ let v Mariboru</span>
         <h1 class="hero__h1">
           Študentski vsakdan.<br />Samo bolj <span class="hero__ransom"><RansomWord text="FTRGAN" size="hero" /><Doodle name="spark" class="hero__spark" /></span>
         </h1>
@@ -59,8 +59,8 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
             <Icon name="Calendar" /> Napovednik
           </a>
         </div>
-        <div class="hero__hand" aria-hidden="true">
-          <Doodle name="arrow-left" class="hero__hand-arrow" />
+        <div class="hero__hand hand-note" aria-hidden="true">
+          <Doodle name="arrow-up-left" class="hero__hand-arrow" />
           <span>prijava vzame 2 min!</span>
         </div>
       </div>
@@ -71,6 +71,10 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         <figure class="hero__photo tape tape--red">
           <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" fetchpriority="high" decoding="async" />
         </figure>
+        <div class="hero__heart-hint hand-note" aria-hidden="true">
+          <span>klikni!</span>
+          <Doodle name="arrow-right" class="hero__heart-arrow" />
+        </div>
         <button type="button" class="hero__float hero__float--heart" data-heart-burst aria-label="Pošlji ljubezen KMŠ-ju">
           <Icon name="Heart" size={34} />
         </button>
@@ -100,7 +104,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">01 // Kaj je KMŠ?</p>
+          <p class="eyebrow">Kaj je KMŠ?</p>
           <h2>Vse za <RansomWord text="BOLJŠI" seed={2} /> študentski vsakdan.</h2>
         </div>
         <a href={url('/o-nas/')} class="link-arrow">Spoznaj klub <Icon name="ArrowRight" /></a>
@@ -109,12 +113,9 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         {
           offers.map((o, i) => (
             <a href={url(o.href)} class="offer card card--hover reveal" style={`--accent:${o.color}; --accent-fg:${o.fg}; transition-delay:${i * 60}ms`}>
-              <div class="offer__top">
-                <span class="icon-badge" style="background:var(--accent); color:var(--accent-fg)">
-                  <Icon name={o.icon} />
-                </span>
-                <span class="offer__num">{o.n} //</span>
-              </div>
+              <span class="icon-badge" style="background:var(--accent); color:var(--accent-fg)">
+                <Icon name={o.icon} />
+              </span>
               <h3>{o.title}</h3>
               <p>{o.text}</p>
             </a>
@@ -153,7 +154,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">02 // Napovednik</p>
+          <p class="eyebrow">Napovednik</p>
           <h2 class="h-with-doodle">Kaj se <RansomWord text="DOGAJA" seed={1} />?<Doodle name="bolt" class="inline-doodle" /></h2>
         </div>
         <a href={url('/dogodki/')} class="link-arrow">Vsi dogodki <Icon name="ArrowRight" /></a>
@@ -174,7 +175,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">03 // Projekti</p>
+          <p class="eyebrow">Projekti</p>
           <h2>Od <RansomWord text="LENTA" seed={4} /> do božične večerje.</h2>
         </div>
         <div class="rail-controls">
@@ -217,9 +218,13 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         <div class="ph ph--b tape tape--red">
           <img src={photos.pisarnaBar.src} alt={photos.pisarnaBar.alt} width="1030" height="687" loading="lazy" decoding="async" />
         </div>
+        <div class="pisarna-hand hand-note" aria-hidden="true">
+          <span>kava + koncerti!</span>
+          <Doodle name="arrow-up-right" class="pisarna-hand__arrow" />
+        </div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">04 // Pisarna · Vetrinjska 30</p>
+        <p class="eyebrow">Pisarna · Vetrinjska 30</p>
         <h2>Kava čez dan, <RansomWord text="ŠPILI" seed={3} /> v petek.</h2>
         <p class="lead">Coworking v centru mesta, dobra kava, torkova predavanja in petkovi koncerti mladih bendov.</p>
         <OpenStatus rules={pisarnaHours} />
@@ -235,8 +240,9 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">05 // Novice & Razpisi</p>
+          <p class="eyebrow">Novice in razpisi</p>
           <h2>Sveže iz <RansomWord text="KLUBA" seed={5} />.</h2>
+          <span class="hand-note news-hand" aria-hidden="true">klikni izrezek za branje! <Doodle name="arrow-down" class="news-hand__arrow" /></span>
         </div>
         <a href={url('/novice/')} class="link-arrow">Vse novice <Icon name="ArrowRight" /></a>
       </div>
@@ -267,14 +273,12 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container grid grid-2">
       <a href={url('/sodeluj/#aktivist')} class="cta-tile cta-tile--red card card--hover tape reveal">
         <Doodle name="star" class="cta-tile__doodle" />
-        <span class="cta-tile__kicker">PRIDRUŽI SE EKIPI //</span>
         <h3>Postani <RansomWord text="AKTIVIST" size="section" seed={1} /></h3>
         <p>Dogodki, foto, video, oblikovanje ali PR — izkušnje in prijatelji za vse življenje.</p>
         <span class="link-arrow">Gremo <Icon name="ArrowRight" /></span>
       </a>
       <a href={url('/sodeluj/#ideja')} class="cta-tile card card--hover tape tape--red reveal" style="--bg:var(--sun)">
         <Doodle name="spark" class="cta-tile__doodle" />
-        <span class="cta-tile__kicker">DIY PROGRAM //</span>
         <h3>Imaš <RansomWord text="IDEJO" size="section" seed={4} />?</h3>
         <p>Koncert, predavanje, izlet ali dobrodelna akcija — povej in izpeljemo skupaj.</p>
         <span class="link-arrow">Predlagaj <Icon name="ArrowRight" /></span>
@@ -343,23 +347,54 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     margin-top: 26px;
   }
   .hero__hand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    margin-left: 14px;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--kms);
-    transform: rotate(-2.5deg);
+    margin-top: 6px;
+    margin-left: 42px;
+    font-size: 1.45rem;
+    align-items: flex-end;
+    transform: rotate(-2deg);
   }
   .hero__hand :global(.hero__hand-arrow) {
-    width: 56px;
+    width: 44px;
     color: var(--kms);
-    transform: rotate(36deg) scaleY(-1);
+    margin-bottom: 4px;
+  }
+  .hero__heart-hint {
+    position: absolute;
+    top: 12px;
+    right: 78px;
+    z-index: 4;
+    font-size: 1.35rem;
+    transform: rotate(-4deg);
+  }
+  .hero__heart-hint :global(.hero__heart-arrow) {
+    width: 48px;
+  }
+  .pisarna-hand {
+    position: absolute;
+    left: 10px;
+    bottom: 24px;
+    z-index: 4;
+    font-size: 1.35rem;
+    align-items: flex-end;
+  }
+  .pisarna-hand :global(.pisarna-hand__arrow) {
+    width: 42px;
+    margin-bottom: 4px;
+  }
+  .news-hand {
+    display: inline-flex;
+    align-items: flex-start;
+    margin-top: 10px;
+    font-size: 1.35rem;
+  }
+  .news-hand :global(.news-hand__arrow) {
+    width: 24px;
+    margin-top: 4px;
+  }
+  @media (max-width: 640px) {
+    .hero__heart-hint {
+      display: none;
+    }
   }
 
   .hero__visual {
@@ -488,17 +523,34 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
 
   .marquee-wrap {
     overflow: hidden;
-    padding-block: 14px;
-    margin-block: -8px;
+    padding-block: 22px;
+    margin-block: -12px;
   }
   .marquee {
+    position: relative;
     background: var(--kms);
     color: #fff;
-    border-block: var(--border);
-    overflow: hidden;
-    padding-block: 16px;
+    padding-block: 18px;
     transform: rotate(-1.1deg) scale(1.02);
-    box-shadow: 0 5px 0 var(--ink);
+    filter: drop-shadow(0 5px 0 var(--ink));
+  }
+  .marquee::before,
+  .marquee::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 12 L0 9 L11 2 L23 9 L35 2 L47 9 L60 9 L60 12 Z' fill='%23c62b2e'/%3E%3Cpath d='M0 9 L11 2 L23 9 L35 2 L47 9 L60 9' fill='none' stroke='%2317120f' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      left bottom / 60px 12px repeat-x;
+  }
+  .marquee::before {
+    top: -11px;
+  }
+  .marquee::after {
+    bottom: -11px;
+    transform: scaleY(-1);
   }
   .marquee__track {
     display: flex;
@@ -904,8 +956,20 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
   }
   .news-modal__inner {
     position: relative;
-    padding: clamp(24px, 4vw, 34px);
-    border-top: 8px solid var(--kms);
+    padding: clamp(28px, 4vw, 36px) clamp(24px, 4vw, 34px) clamp(24px, 4vw, 34px);
+  }
+  .news-modal__inner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--kms);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
   }
   .news-modal__close {
     position: absolute;

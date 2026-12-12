@@ -4,13 +4,23 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import OpenStatus from '../components/OpenStatus.astro';
 import RansomWord from '../components/RansomWord.astro';
-import { site, officeHours } from '../data/site';
+import Doodle from '../components/Doodle.astro';
+import { site, officeHours, photos } from '../data/site';
 ---
 
 <Base title="Kontakt" description="Kontaktni podatki, uradne ure in lokacija Kluba mariborskih študentov na Vetrinjski ulici 30 v Mariboru.">
-  <PageHero eyebrow="Kontakt // Vetrinjska 30" lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali stopi v Pisarno.">
+  <PageHero eyebrow="Kontakt" lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali stopi v Pisarno.">
     <Fragment slot="title">Oglasi se.<br /><RansomWord text="RADI" size="hero" seed={0} /> pomagamo.</Fragment>
     <OpenStatus rules={officeHours} />
+    <div slot="aside" class="hero-aside">
+      <figure class="hero-pic tape">
+        <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" decoding="async" />
+      </figure>
+      <div class="hand-note hero-note" aria-hidden="true">
+        <Doodle name="arrow-up-left" class="hero-note__arrow" />
+        <span>tukaj smo · Vetrinjska 30!</span>
+      </div>
+    </div>
   </PageHero>
 
   <section class="section section--tight" style="padding-top:0">
@@ -149,6 +159,34 @@ import { site, officeHours } from '../data/site';
 </Base>
 
 <style>
+  .hero-aside {
+    position: relative;
+    padding-top: 10px;
+  }
+  .hero-pic {
+    margin: 0;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-red-lg);
+    transform: rotate(-2deg);
+    background: var(--ink);
+  }
+  .hero-pic img {
+    width: 100%;
+    aspect-ratio: 4 / 2.9;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+  .hero-note {
+    margin-top: 8px;
+    margin-left: 24px;
+    align-items: flex-end;
+    transform: rotate(-2deg);
+  }
+  .hero-note :global(.hero-note__arrow) {
+    width: 40px;
+    margin-bottom: 3px;
+  }
   .contact-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

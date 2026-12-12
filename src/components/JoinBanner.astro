@@ -33,11 +33,13 @@ const { title, compact = false } = Astro.props;
         <p>Spletna prijavnica + potrdilo o vpisu. Vse skupaj vzame 2 minuti.</p>
       </div>
       <div class="join__actions">
-        <Doodle name="arrow" class="join__doodle-arrow" />
         <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
           <Icon name="Heart" /> Včlani se zdaj <Icon name="ArrowUpRight" />
         </a>
-        <a href={url('/clanstvo/')} class="link-arrow">Ugodnosti in pogoji <Icon name="ArrowRight" /></a>
+        <div class="join__bottom">
+          <a href={url('/clanstvo/')} class="link-arrow">Ugodnosti in pogoji <Icon name="ArrowRight" /></a>
+          <span class="join__hand" aria-hidden="true"><Doodle name="arrow-up-left" class="join__doodle-arrow" /> 2 min!</span>
+        </div>
       </div>
     </div>
   </div>
@@ -87,13 +89,26 @@ const { title, compact = false } = Astro.props;
   .join .link-arrow {
     color: #fff;
   }
-  .join :global(.join__doodle-arrow) {
-    position: absolute;
-    left: -74px;
-    top: -12px;
-    width: 66px;
+  .join__bottom {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .join__hand {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1;
     color: var(--sun);
-    transform: rotate(-8deg);
+    transform: rotate(-4deg);
+  }
+  .join :global(.join__doodle-arrow) {
+    width: 34px;
+    color: var(--sun);
+    margin-bottom: 3px;
   }
   .join :global(.join__star) {
     position: absolute;
@@ -112,10 +127,5 @@ const { title, compact = false } = Astro.props;
     color: var(--sun);
     opacity: 0.35;
     transform: rotate(12deg);
-  }
-  @media (max-width: 960px) {
-    .join :global(.join__doodle-arrow) {
-      display: none;
-    }
   }
 </style>

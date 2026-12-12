@@ -4,7 +4,9 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import JoinBanner from '../components/JoinBanner.astro';
 import RansomWord from '../components/RansomWord.astro';
+import Doodle from '../components/Doodle.astro';
 import { projects } from '../data/content';
+import { photos } from '../data/site';
 import { url } from '../lib/utils';
 
 const accents = [
@@ -20,10 +22,22 @@ const areas = [...new Set(projects.map((p) => p.area))];
 
 <Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
   <PageHero
-    eyebrow="Projekti // KMŠ"
+    eyebrow="Projekti"
     lead="Kultura, znanje, solidarnost in podpora — vse skozi celo študijsko leto."
   >
     <Fragment slot="title">Več kot <RansomWord text="ŽUR" size="hero" seed={5} />.<br />Veliko več.</Fragment>
+    <div slot="aside" class="hero-collage">
+      <figure class="hc-a tape">
+        <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" decoding="async" />
+      </figure>
+      <figure class="hc-b tape tape--red">
+        <img src={photos.crowd.src} alt={photos.crowd.alt} width="1030" height="607" decoding="async" />
+      </figure>
+      <div class="hand-note hc-note" aria-hidden="true">
+        <span>8 stalnih projektov!</span>
+        <Doodle name="arrow-up-right" class="hc-arrow" />
+      </div>
+    </div>
   </PageHero>
 
   <section class="section section--tight">
@@ -94,6 +108,52 @@ const areas = [...new Set(projects.map((p) => p.area))];
 </Base>
 
 <style>
+  .hero-collage {
+    position: relative;
+    min-height: 270px;
+    padding-top: 12px;
+  }
+  .hc-a,
+  .hc-b {
+    margin: 0;
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    background: var(--ink);
+  }
+  .hc-a img,
+  .hc-b img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  .hc-a {
+    width: 72%;
+    transform: rotate(-3deg);
+  }
+  .hc-b {
+    width: 66%;
+    margin-left: auto;
+    margin-top: -68px;
+    position: relative;
+    z-index: 2;
+    transform: rotate(3deg);
+    box-shadow: var(--shadow-red-lg);
+  }
+  .hc-note {
+    position: absolute;
+    left: 4px;
+    bottom: 14px;
+    z-index: 3;
+    align-items: flex-end;
+    gap: 6px;
+    transform: rotate(-3deg);
+  }
+  .hc-note :global(.hc-arrow) {
+    width: 38px;
+    margin-bottom: 4px;
+  }
   .proj-filter {
     display: flex;
     flex-wrap: wrap;

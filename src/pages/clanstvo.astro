@@ -12,7 +12,7 @@ import { url } from '../lib/utils';
 <Base title="Članstvo in ugodnosti" description="Postani član Kluba mariborskih študentov: pogoji, ugodnosti, postopek včlanitve in pogosta vprašanja.">
   <PageHero
     tone="red"
-    eyebrow="Članstvo // DIY Pass"
+    eyebrow="Članstvo"
     lead="Dogodki, popusti, Pisarna in prostor za tvoje ideje. Spletna prijava vzame 2 minuti."
   >
     <Fragment slot="title">Postani <RansomWord text="ČLAN" size="hero" seed={1} />.<br />Brez kompliciranja.</Fragment>
@@ -44,7 +44,7 @@ import { url } from '../lib/utils';
         <input type="text" maxlength="24" placeholder="Vpiši svoje ime na pass …" data-card-input autocomplete="off" />
       </label>
       <div class="card-try-note" aria-hidden="true">
-        <Doodle name="arrow-left" class="card-try-arrow" />
+        <Doodle name="arrow-up-left" class="card-try-arrow" />
         <span>preizkusi svoj pass!</span>
       </div>
     </div>
@@ -61,6 +61,10 @@ import { url } from '../lib/utils';
           <Icon name="MapPin" size={18} /> Pod UE Maribor in UE Pesnica spadajo občine Maribor, Duplek, Hoče - Slivnica, Lovrenc na Pohorju, Miklavž na Dravskem polju,
           Rače - Fram, Ruše, Selnica ob Dravi, Starše, Pesnica, Kungota in Šentilj.
         </p>
+        <div class="hand-note quiz-hand" aria-hidden="true">
+          <span>samo 2 hitri vprašanji!</span>
+          <Doodle name="arrow-right" class="quiz-hand__arrow" />
+        </div>
       </div>
 
       <form class="quiz card reveal" data-quiz>
@@ -149,6 +153,7 @@ import { url } from '../lib/utils';
   </section>
 
   <!-- ČLAN vs AKTIVIST -->
+  <div class="torn-ink" aria-hidden="true"><Doodle name="torn" /></div>
   <section class="section section--ink">
     <div class="container">
       <div class="section-head reveal">
@@ -184,6 +189,7 @@ import { url } from '../lib/utils';
       </div>
     </div>
   </section>
+  <div class="torn-ink torn-ink--flip" aria-hidden="true"><Doodle name="torn" /></div>
 
   <!-- FAQ -->
   <section class="section" id="faq">
@@ -317,21 +323,36 @@ import { url } from '../lib/utils';
   }
   .card-try-note {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 0.78rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    gap: 6px;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1;
     color: var(--sun);
     transform: rotate(-2deg);
   }
   .card-try-note :global(.card-try-arrow) {
-    width: 48px;
+    width: 38px;
     color: var(--sun);
-    transform: rotate(35deg) scaleY(-1);
+    margin-bottom: 3px;
+  }
+  .quiz-hand {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 20px;
+    font-size: 1.45rem;
+    transform: rotate(-2deg);
+  }
+  .quiz-hand :global(.quiz-hand__arrow) {
+    width: 68px;
+  }
+  @media (max-width: 860px) {
+    .quiz-hand {
+      display: none;
+    }
   }
   .member-card__top {
     display: flex;
@@ -543,6 +564,16 @@ import { url } from '../lib/utils';
     margin-top: auto;
   }
 
+  .torn-ink {
+    color: var(--ink);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
+  .torn-ink--flip {
+    margin-bottom: 0;
+    margin-top: -1px;
+    transform: scaleY(-1);
+  }
   .tier {
     position: relative;
     padding: clamp(24px, 4vw, 40px);

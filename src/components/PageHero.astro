@@ -25,10 +25,22 @@ const hasTitleSlot = Astro.slots.has('title');
       <slot name="aside" />
     </div>
   </div>
-  <svg class="page-hero__squiggle" viewBox="0 0 1200 32" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 18 C 72 6, 134 26, 212 14 C 290 4, 360 25, 444 13 C 520 3, 608 24, 690 15 C 770 6, 845 24, 932 13 C 1010 4, 1110 24, 1200 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
-    <path d="M12 24 C 95 14, 185 28, 286 19 C 392 10, 488 27, 598 18 C 712 9, 825 27, 948 18 C 1050 11, 1130 25, 1192 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.5"></path>
-  </svg>
+  {
+    tone === 'cream' ? (
+      <svg class="page-hero__squiggle" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0 14 L22 4 L44 17 L68 5 L92 16 L116 4 L140 17 L166 5 L192 16 L218 4 L244 17 L270 5 L296 16 L322 4 L348 17 L374 5 L400 16 L426 4 L452 17 L478 5 L504 16 L530 4 L556 17 L582 5 L608 16 L634 4 L660 17 L686 5 L712 16 L738 4 L764 17 L790 5 L816 16 L842 4 L868 17 L894 5 L920 16 L946 4 L972 17 L998 5 L1024 16 L1050 4 L1076 17 L1102 5 L1128 16 L1154 4 L1180 17 L1200 7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+      </svg>
+    ) : (
+      <div class="page-hero__torn" aria-hidden="true"><Doodle name="torn" /></div>
+    )
+  }
 </section>
 
 <style>
@@ -109,11 +121,20 @@ const hasTitleSlot = Astro.slots.has('title');
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 12px;
+    bottom: 10px;
     width: 100%;
-    height: 24px;
+    height: 18px;
     color: var(--kms);
-    opacity: 0.72;
+    opacity: 0.78;
+  }
+  .page-hero__torn {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    color: var(--cream);
+    line-height: 0;
+    pointer-events: none;
   }
   .page-hero--red .page-hero__squiggle,
   .page-hero--ink .page-hero__squiggle {

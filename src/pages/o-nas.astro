@@ -26,7 +26,7 @@ const timeline = [
 
 <Base title="O nas" description="Spoznaj Klub mariborskih študentov: poslanstvo, vrednote, zgodovino in sestavo organov društva.">
   <PageHero
-    eyebrow="O nas // KMŠ"
+    eyebrow="O nas"
     lead="Že več kot 25 let skrbimo za boljši položaj mariborskih študentov in popestritev njihovega vsakdana."
   >
     <Fragment slot="title">Skupnost, ki <RansomWord text="PREMIKA" size="hero" seed={4} /> Maribor.</Fragment>
@@ -295,7 +295,17 @@ const timeline = [
   .timeline li {
     position: relative;
     padding-top: 36px;
-    border-top: 3px solid rgba(251, 245, 236, 0.2);
+  }
+  .timeline li::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 0;
+    right: 0;
+    height: 7px;
+    background: rgba(251, 245, 236, 0.35);
+    -webkit-mask: var(--zigzag-line) left center / 24px 7px repeat-x;
+    mask: var(--zigzag-line) left center / 24px 7px repeat-x;
   }
   .timeline li::before {
     content: '';
@@ -331,8 +341,10 @@ const timeline = [
       border-left: 3px solid rgba(251, 245, 236, 0.2);
     }
     .timeline li {
-      border-top: 0;
       padding: 0 0 32px;
+    }
+    .timeline li::after {
+      display: none;
     }
     .timeline li::before {
       top: 6px;
@@ -391,13 +403,25 @@ const timeline = [
     font-size: 0.85rem;
   }
   .organ__head {
+    position: relative;
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 8px 32px;
     align-items: baseline;
-    padding-bottom: 20px;
+    padding-bottom: 24px;
     margin-bottom: 24px;
-    border-bottom: 1.5px dashed #d8ccbb;
+  }
+  .organ__head::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    background: var(--kms);
+    opacity: 0.45;
+    -webkit-mask: var(--zigzag-line) left center / 24px 7px repeat-x;
+    mask: var(--zigzag-line) left center / 24px 7px repeat-x;
   }
   .organ__head h3 {
     font-size: clamp(1.5rem, 3vw, 2rem);

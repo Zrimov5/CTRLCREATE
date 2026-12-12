@@ -9,14 +9,14 @@ import { site } from '../data/site';
 <section class="newsletter section--red" id="newsletter" aria-labelledby="nl-title">
   <div class="container newsletter__inner">
     <div class="newsletter__copy">
-      <p class="eyebrow">Newsletter // 1× na teden</p>
+      <p class="eyebrow">Newsletter</p>
       <h2 id="nl-title">Nič več zamujenih <RansomWord text="ŽUROV" size="section" seed={2} />.</h2>
       <p class="lead">
         Novi dogodki, ugodnosti za člane in priložnosti v tvoj nabiralnik. Odjava z enim klikom.
       </p>
       <div class="nl-gesture" aria-hidden="true">
-        <span>vpiši sem</span>
-        <Doodle name="arrow" class="nl-gesture__arrow" />
+        <span>vpiši sem!</span>
+        <Doodle name="arrow-right" class="nl-gesture__arrow" />
       </div>
     </div>
 
@@ -50,6 +50,8 @@ import { site } from '../data/site';
 
 <style>
   .nl-torn {
+    position: relative;
+    z-index: 3;
     color: var(--kms);
     line-height: 0;
     margin-bottom: -1px;
@@ -60,17 +62,17 @@ import { site } from '../data/site';
     padding-block: clamp(48px, 7vw, 88px);
   }
   .nl-gesture {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.55rem;
+    line-height: 1;
     color: var(--sun);
-    transform: rotate(-3deg);
+    transform: rotate(-2deg);
   }
   .nl-gesture :global(.nl-gesture__arrow) {
     width: 72px;
