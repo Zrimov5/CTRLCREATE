@@ -38,4 +38,4 @@ Stran je prilagojena telefonom, dostopna (navigacija s tipkovnico, opisi slik, u
 - Dogodki ter nekatere novice in ugodnosti so **ilustrativni** in prikazujejo delovanje strani. Uradne objave (razpisi, skupščine) so povzete po obstoječi strani.
 - Imena članov organov, ki niso javno objavljena, so označena kot »Ime Priimek« in jih je mogoče urediti na enem mestu (`src/data/content.ts`).
 - Obrazci za ideje in kontakt odprejo e-poštni program s pripravljenim sporočilom, zato strežnik ni potreben. Newsletter je v demo načinu in ga je mogoče povezati z Mailchimpom ali drugim ponudnikom (`src/data/site.ts`).
-- Več slik je lahko dodanih v primeru da se spletna stran določi za uporabo. 
+- Več slik je lahko dodanih v primeru da se spletna stran določi za uporabo, saj je dostop do vsake slike preko obstoječe strani zamuden za delovanje spletne strani.
