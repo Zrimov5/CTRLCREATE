@@ -7,7 +7,7 @@ import RansomWord from '../components/RansomWord.astro';
 import Doodle from '../components/Doodle.astro';
 import { projects } from '../data/content';
 import { photos } from '../data/site';
-import { url } from '../lib/utils';
+import { url, safeJson } from '../lib/utils';
 
 const accents = [
   { bg: 'var(--kms)', fg: '#fff' },
@@ -18,6 +18,19 @@ const accents = [
   { bg: 'var(--c-kultura)', fg: 'var(--ink)' },
 ];
 const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
+
+const slPlural = new Intl.PluralRules('sl');
+const photoCountLabel = (n: number) =>
+  `${n} ${({ one: 'fotka', two: 'fotki', few: 'fotke', other: 'fotk' } as Record<string, string>)[slPlural.select(n)]}`;
+
+const galleryPayload = projects.map((p) => ({
+  id: p.id,
+  title: p.title,
+  area: p.area,
+  text: p.text,
+  cta: p.cta ? { label: p.cta.label, href: url(p.cta.href) } : null,
+  photos: p.photos,
+}));
 ---
 
 <Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
@@ -41,51 +54,80 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
 
   <section class="section section--tight">
     <div class="container">
-      <div class="proj-filter" role="group" aria-label="Filtriraj projekte po področju">
-        <button type="button" class="fchip" aria-pressed="true" data-area="all">Vsi projekti ({projects.length})</button>
-        {
-          areas.map((a) => (
-            <button type="button" class="fchip" aria-pressed="false" data-area={a}>
-              {a}
-            </button>
-          ))
-        }
+      <div class="proj-bar">
+        <div class="proj-filter" role="group" aria-label="Filtriraj projekte po področju">
+          <button type="button" class="fchip" aria-pressed="true" data-area="all">Vsi projekti ({projects.length})</button>
+          {
+            areas.map((a) => (
+              <button type="button" class="fchip" aria-pressed="false" data-area={a}>
+                {a}
+              </button>
+            ))
+          }
+        </div>
+        <span class="hand-note proj-hint" aria-hidden="true">klikni projekt za utrinke! <Doodle name="arrow-down" class="proj-hint__arrow" /></span>
       </div>
       <p class="sr-only" role="status" aria-live="polite" data-proj-count></p>
 
       <div class="projects">
         {
-          projects.map((p, i) => (
-            <article
-              class="project card card--hover reveal"
-              id={p.id}
-              data-proj-areas={(p.areas ?? [p.area]).join('|')}
-              style={`--accent:${accents[i % accents.length].bg}; --accent-fg:${accents[i % accents.length].fg}`}
-            >
-              <div class="project__side">
-                <span class="icon-badge project__icon">
-                  <Icon name={p.icon} size={30} />
-                </span>
-                <span class="chip">{p.area}</span>
-              </div>
-              <div class="project__main">
-                <h2>{p.title}</h2>
-                <p>{p.text}</p>
-                <ul class="project__bullets">
-                  {p.bullets.map((b) => (
-                    <li>
-                      <Icon name="Check" size={18} /> {b}
-                    </li>
-                  ))}
-                </ul>
-                {p.cta && (
-                  <a href={url(p.cta.href)} class="link-arrow">
-                    {p.cta.label} <Icon name="ArrowRight" />
-                  </a>
+          projects.map((p, i) => {
+            const cover = p.photos[0];
+            return (
+              <article
+                class="project card card--hover reveal"
+                id={p.id}
+                data-proj-id={p.id}
+                data-proj-areas={(p.areas ?? [p.area]).join('|')}
+                style={`--accent:${accents[i % accents.length].bg}; --accent-fg:${accents[i % accents.length].fg}`}
+              >
+                {cover && (
+                  <button
+                    type="button"
+                    class="project__media"
+                    data-proj-open={p.id}
+                    aria-label={`Odpri galerijo fotografij za projekt ${p.title} (${photoCountLabel(p.photos.length)})`}
+                  >
+                    <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" />
+                    <span class="project__area">{p.area}</span>
+                    <span class="project__count" aria-hidden="true">
+                      <Icon name="Images" size={15} /> {photoCountLabel(p.photos.length)}
+                    </span>
+                  </button>
                 )}
-              </div>
-            </article>
-          ))
+                <div class="project__body">
+                  <div class="project__head">
+                    <span class="icon-badge project__icon">
+                      <Icon name={p.icon} size={24} />
+                    </span>
+                    <h2>
+                      <button type="button" class="project__title-btn" data-proj-open={p.id}>
+                        {p.title}
+                      </button>
+                    </h2>
+                  </div>
+                  <p>{p.text}</p>
+                  <ul class="project__bullets">
+                    {p.bullets.map((b) => (
+                      <li>
+                        <Icon name="Check" size={18} /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="project__actions">
+                    <button type="button" class="btn btn--sm btn--ink" data-proj-open={p.id}>
+                      <Icon name="Camera" size={16} /> Fotografije ({p.photos.length})
+                    </button>
+                    {p.cta && (
+                      <a href={url(p.cta.href)} class="link-arrow">
+                        {p.cta.label} <Icon name="ArrowRight" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })
         }
       </div>
     </div>
@@ -105,6 +147,49 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
   </section>
 
   <JoinBanner compact />
+
+  <!-- PROJECT GALLERY MODAL -->
+  <dialog class="proj-modal" data-proj-modal aria-labelledby="pm-title">
+    <div class="proj-modal__inner">
+      <button type="button" class="proj-modal__close" data-pm-close aria-label="Zapri galerijo">
+        <Icon name="X" size={20} />
+      </button>
+
+      <div class="proj-modal__head">
+        <div class="proj-modal__meta">
+          <span class="stamp" data-pm-area></span>
+          <span class="proj-modal__counter" data-pm-counter aria-live="polite"></span>
+        </div>
+        <h2 id="pm-title" data-pm-title></h2>
+        <p class="proj-modal__desc" data-pm-desc></p>
+      </div>
+
+      <figure class="proj-modal__stage">
+        <div class="proj-modal__frame">
+          <img src="" alt="" data-pm-img decoding="async" />
+          <button type="button" class="proj-modal__nav proj-modal__nav--prev" data-pm-prev aria-label="Prejšnja fotografija">
+            <Icon name="ChevronLeft" size={22} />
+          </button>
+          <button type="button" class="proj-modal__nav proj-modal__nav--next" data-pm-next aria-label="Naslednja fotografija">
+            <Icon name="ChevronRight" size={22} />
+          </button>
+        </div>
+        <figcaption class="proj-modal__caption" data-pm-caption></figcaption>
+      </figure>
+
+      <div class="proj-modal__thumbs" role="group" aria-label="Izberi fotografijo" data-pm-thumbs></div>
+
+      <div class="proj-modal__foot">
+        <a href="#" class="btn btn--primary btn--sm" data-pm-cta hidden>
+          <span data-pm-cta-label></span> <Icon name="ArrowRight" size={16} />
+        </a>
+        <a href="#" target="_blank" rel="noopener" class="link-arrow proj-modal__full" data-pm-full>
+          Odpri v polni velikosti <Icon name="ArrowUpRight" size={16} />
+        </a>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="projects-gallery-data" set:html={safeJson(galleryPayload)} />
 </Base>
 
 <style>
@@ -154,11 +239,25 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
     width: 38px;
     margin-bottom: 4px;
   }
+  .proj-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 24px;
+  }
   .proj-filter {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 24px;
+  }
+  .proj-hint {
+    align-items: center;
+    transform: rotate(-2deg);
+  }
+  .proj-hint :global(.proj-hint__arrow) {
+    width: 24px;
   }
   .fchip {
     padding: 8px 14px;
@@ -190,42 +289,130 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
     display: none;
   }
   .project {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 22px;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
     scroll-margin-top: calc(var(--header-h) + 24px);
   }
   .project:target {
     box-shadow: 0 0 0 4px var(--sun), var(--shadow-lg);
   }
-  .project__side {
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 10px;
+  .project__media {
+    all: unset;
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: var(--border);
+    background: var(--ink);
+    cursor: pointer;
+  }
+  .project__media:focus-visible {
+    outline: 3px solid var(--kms);
+    outline-offset: -3px;
+  }
+  .project__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .project:hover .project__media img,
+  .project__media:focus-visible img {
+    transform: scale(1.04);
+  }
+  .project__area {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 11px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .project__count {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--paper);
+    border-radius: 999px;
+    background: rgba(23, 18, 15, 0.88);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+  .project:hover .project__count {
+    background: var(--kms);
+    transform: translate(-1px, -1px);
+  }
+  .project__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(20px, 2.8vw, 28px);
+  }
+  .project__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
   }
   .project__icon {
-    width: 68px;
-    height: 68px;
-    border-radius: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    flex-shrink: 0;
     background: var(--accent);
     color: var(--accent-fg);
   }
   .project h2 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    margin-bottom: 10px;
+    font-size: clamp(1.38rem, 2.3vw, 1.8rem);
+    margin: 0;
+  }
+  .project__title-btn {
+    all: unset;
+    cursor: pointer;
+    color: inherit;
+    transition: color 0.15s ease;
+  }
+  .project:hover .project__title-btn,
+  .project__title-btn:focus-visible {
+    color: var(--kms);
+  }
+  .project__title-btn:focus-visible {
+    outline: 3px solid var(--kms);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
   .project p {
     color: var(--ink-2);
+    margin-bottom: 14px;
   }
   .project__bullets {
     list-style: none;
     padding: 0;
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     display: grid;
     gap: 6px;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
   }
   .project__bullets li {
     display: flex;
@@ -236,19 +423,217 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
     color: var(--kms);
     flex-shrink: 0;
   }
+  .project__actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+
+  /* ---------- Gallery Modal ---------- */
+  .proj-modal {
+    width: min(880px, calc(100vw - 24px));
+    max-height: calc(100dvh - 28px);
+    padding: 0;
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    background: var(--paper);
+    color: var(--ink);
+    overflow: auto;
+  }
+  .proj-modal::backdrop {
+    background: rgba(23, 18, 15, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .proj-modal__inner {
+    position: relative;
+    padding: clamp(28px, 3.6vw, 36px) clamp(18px, 3.4vw, 32px) clamp(20px, 3vw, 28px);
+  }
+  .proj-modal__inner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--kms);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 0 L36 0 L36 7 L27 14 L18 6 L9 14 L0 7 Z' fill='%23000'/%3E%3C/svg%3E")
+      left top / 36px 14px repeat-x;
+  }
+  .proj-modal__close {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+  .proj-modal__close:hover {
+    background: var(--kms);
+    color: #fff;
+    transform: translate(-1px, -1px);
+  }
+  .proj-modal__head {
+    padding-right: 52px;
+    margin-bottom: 16px;
+  }
+  .proj-modal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .proj-modal__counter {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .proj-modal__head h2 {
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
+    margin: 0 0 6px;
+  }
+  .proj-modal__desc {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    max-width: 64ch;
+  }
+  .proj-modal__stage {
+    margin: 0 0 14px;
+  }
+  .proj-modal__frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: min(56vh, 470px);
+    border: var(--border);
+    border-radius: 10px;
+    background: var(--ink);
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .proj-modal__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .proj-modal__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  }
+  .proj-modal__nav:hover {
+    background: var(--sun);
+    transform: translateY(-50%) scale(1.06);
+  }
+  .proj-modal__nav--prev {
+    left: 12px;
+  }
+  .proj-modal__nav--next {
+    right: 12px;
+  }
+  .proj-modal__caption {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .proj-modal__thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: thin;
+  }
+  .proj-modal__thumbs :global(.pm-thumb) {
+    flex: 0 0 auto;
+    width: 96px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--ink);
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .proj-modal__thumbs :global(.pm-thumb:hover) {
+    opacity: 0.95;
+  }
+  .proj-modal__thumbs :global(.pm-thumb[aria-current='true']) {
+    opacity: 1;
+    border-color: var(--kms);
+    box-shadow: 3px 3px 0 var(--kms);
+    transform: translate(-1px, -2px);
+  }
+  .proj-modal__thumbs :global(.pm-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .proj-modal__foot {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px dashed rgba(23, 18, 15, 0.2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .proj-modal__full {
+    margin-left: auto;
+    font-size: 0.9rem;
+  }
+
   @media (max-width: 900px) {
     .projects {
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 480px) {
-    .project {
-      grid-template-columns: 1fr;
+  @media (max-width: 560px) {
+    .proj-modal__frame {
+      aspect-ratio: 4 / 3;
     }
-    .project__side {
-      grid-auto-flow: column;
-      justify-content: start;
-      align-items: center;
+    .proj-modal__nav {
+      width: 38px;
+      height: 38px;
+    }
+    .proj-modal__thumbs :global(.pm-thumb) {
+      width: 78px;
+      height: 54px;
     }
   }
   .idea {
@@ -273,6 +658,21 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
 </style>
 
 <script>
+  interface GalleryPhoto {
+    src: string;
+    alt: string;
+    caption: string;
+  }
+  interface GalleryProject {
+    id: string;
+    title: string;
+    area: string;
+    text: string;
+    cta: { label: string; href: string } | null;
+    photos: GalleryPhoto[];
+  }
+
+  // Filter by area
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.proj-filter .fchip')];
   const cards = [...document.querySelectorAll<HTMLElement>('[data-proj-areas]')];
   const countEl = document.querySelector<HTMLElement>('[data-proj-count]');
@@ -295,4 +695,137 @@ const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
       if (countEl) countEl.textContent = `Prikazanih ${shown} ${pluralProj(shown)}.`;
     }),
   );
+
+  // Project photo gallery modal
+  const raw = document.getElementById('projects-gallery-data')?.textContent;
+  const list: GalleryProject[] = raw ? JSON.parse(raw) : [];
+  const byId = new Map(list.map((p) => [p.id, p]));
+
+  const modal = document.querySelector<HTMLDialogElement>('[data-proj-modal]');
+  const areaEl = modal?.querySelector<HTMLElement>('[data-pm-area]');
+  const counterEl = modal?.querySelector<HTMLElement>('[data-pm-counter]');
+  const titleEl = modal?.querySelector<HTMLElement>('[data-pm-title]');
+  const descEl = modal?.querySelector<HTMLElement>('[data-pm-desc]');
+  const imgEl = modal?.querySelector<HTMLImageElement>('[data-pm-img]');
+  const captionEl = modal?.querySelector<HTMLElement>('[data-pm-caption]');
+  const thumbsEl = modal?.querySelector<HTMLElement>('[data-pm-thumbs]');
+  const prevBtn = modal?.querySelector<HTMLButtonElement>('[data-pm-prev]');
+  const nextBtn = modal?.querySelector<HTMLButtonElement>('[data-pm-next]');
+  const closeBtn = modal?.querySelector<HTMLButtonElement>('[data-pm-close]');
+  const ctaLink = modal?.querySelector<HTMLAnchorElement>('[data-pm-cta]');
+  const ctaLabel = modal?.querySelector<HTMLElement>('[data-pm-cta-label]');
+  const fullLink = modal?.querySelector<HTMLAnchorElement>('[data-pm-full]');
+
+  let currentProject: GalleryProject | null = null;
+  let currentIndex = 0;
+  let opener: HTMLElement | null = null;
+
+  function renderPhoto(idx: number) {
+    if (!currentProject || !currentProject.photos.length) return;
+    const total = currentProject.photos.length;
+    currentIndex = ((idx % total) + total) % total;
+    const ph = currentProject.photos[currentIndex];
+    if (imgEl) {
+      imgEl.src = ph.src;
+      imgEl.alt = ph.alt;
+    }
+    if (captionEl) captionEl.textContent = ph.caption;
+    if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${total}`;
+    if (fullLink) fullLink.href = ph.src;
+
+    thumbsEl?.querySelectorAll<HTMLButtonElement>('.pm-thumb').forEach((btn, i) => {
+      const active = i === currentIndex;
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+      if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    });
+  }
+
+  function openProject(id: string, trigger?: HTMLElement | null) {
+    const proj = byId.get(id);
+    if (!proj || !proj.photos.length || !modal) return;
+    currentProject = proj;
+    opener = trigger ?? (document.activeElement as HTMLElement | null);
+
+    if (areaEl) areaEl.textContent = proj.area;
+    if (titleEl) titleEl.textContent = proj.title;
+    if (descEl) descEl.textContent = proj.text;
+
+    if (ctaLink && ctaLabel) {
+      if (proj.cta) {
+        ctaLink.href = proj.cta.href;
+        ctaLabel.textContent = proj.cta.label;
+        ctaLink.hidden = false;
+      } else {
+        ctaLink.hidden = true;
+      }
+    }
+
+    const multi = proj.photos.length > 1;
+    if (prevBtn) prevBtn.hidden = !multi;
+    if (nextBtn) nextBtn.hidden = !multi;
+
+    if (thumbsEl) {
+      thumbsEl.innerHTML = '';
+      proj.photos.forEach((ph, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pm-thumb';
+        b.setAttribute('aria-label', `Fotografija ${i + 1}: ${ph.caption}`);
+        b.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+        const im = document.createElement('img');
+        im.src = ph.src;
+        im.alt = '';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        b.appendChild(im);
+        b.addEventListener('click', () => renderPhoto(i));
+        thumbsEl.appendChild(b);
+      });
+    }
+
+    renderPhoto(0);
+    if (!modal.open) modal.showModal();
+  }
+
+  // Button triggers (cover photo, title, Fotografije button)
+  document.querySelectorAll<HTMLButtonElement>('[data-proj-open]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.projOpen;
+      if (id) openProject(id, btn);
+    });
+  });
+
+  // Clicking anywhere else on a project card (outside links/buttons) also opens its gallery
+  cards.forEach((card) => {
+    card.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || target.closest('a, button')) return;
+      const id = card.dataset.projId;
+      const trigger = card.querySelector<HTMLElement>('.project__title-btn') ?? card;
+      if (id) openProject(id, trigger);
+    });
+  });
+
+  prevBtn?.addEventListener('click', () => renderPhoto(currentIndex - 1));
+  nextBtn?.addEventListener('click', () => renderPhoto(currentIndex + 1));
+  closeBtn?.addEventListener('click', () => modal?.close());
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  modal?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderPhoto(currentIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderPhoto(currentIndex + 1);
+    }
+  });
+
+  modal?.addEventListener('close', () => {
+    if (opener && !opener.closest('[hidden]')) opener.focus();
+  });
 </script>
