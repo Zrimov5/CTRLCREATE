@@ -12,10 +12,9 @@ import { url } from '../lib/utils';
 <Base title="Članstvo in ugodnosti" description="Postani član Kluba mariborskih študentov: pogoji, ugodnosti, postopek včlanitve in pogosta vprašanja.">
   <PageHero
     tone="red"
-    eyebrow="Članstvo"
     lead="Dogodki, popusti, Pisarna in prostor za tvoje ideje. Spletna prijava vzame 2 minuti."
   >
-    <Fragment slot="title">Postani <RansomWord text="ČLAN" size="hero" seed={1} />.<br />Brez kompliciranja.</Fragment>
+    <Fragment slot="title">Postani <RansomWord text="ČLAN" size="hero" seed={1} /><br />Brez kompliciranja.</Fragment>
     <div class="hero-cta" data-join-cta>
       <a href={JOIN_URL} target="_blank" rel="noopener" class="btn btn--sun btn--lg">
         <Icon name="Heart" /> Izpolni prijavnico <Icon name="ArrowUpRight" />
@@ -54,7 +53,6 @@ import { url } from '../lib/utils';
   <section class="section" id="preveri">
     <div class="container check-grid">
       <div class="reveal">
-        <p class="eyebrow">Hitri test</p>
         <h2>Ali lahko postanem član?</h2>
         <p class="lead">Odgovori na dve vprašanji in takoj izveš, ali se lahko včlaniš v KMŠ.</p>
         <p class="hint">
@@ -93,8 +91,7 @@ import { url } from '../lib/utils';
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Ugodnosti</p>
-          <h2>Kaj dobiš kot <RansomWord text="ČLAN" seed={4} />?</h2>
+          <h2>Kaj dobiš kot <RansomWord text="ČLAN" seed={4} punct="?" /></h2>
         </div>
         <p>Članstvo ti odpre vrata do vsega, kar KMŠ počne – in še malo več.</p>
       </div>
@@ -119,7 +116,6 @@ import { url } from '../lib/utils';
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Postopek</p>
           <h2>Dva načina, isti rezultat.</h2>
         </div>
       </div>
@@ -158,8 +154,7 @@ import { url } from '../lib/utils';
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Član ali aktivist?</p>
-          <h2>Član ali <RansomWord text="AKTIVIST" seed={2} />?</h2>
+          <h2>Član ali <RansomWord text="AKTIVIST" seed={2} punct="?" /></h2>
         </div>
       </div>
       <div class="grid grid-2 compare">
@@ -195,7 +190,6 @@ import { url } from '../lib/utils';
   <section class="section" id="faq">
     <div class="container faq-wrap">
       <div class="reveal">
-        <p class="eyebrow">Pogosta vprašanja</p>
         <h2>Še kaj ni jasno?</h2>
         <p>Piši nam na <a href={`mailto:${site.email}`}>{site.email}</a> ali se oglasi v Pisarni.</p>
       </div>

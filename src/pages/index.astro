@@ -9,7 +9,7 @@ import Doodle from '../components/Doodle.astro';
 import { JOIN_URL, values, photos, pisarnaHours } from '../data/site';
 import { events } from '../data/events';
 import { projects, news } from '../data/content';
-import { url, fmt, isExternal } from '../lib/utils';
+import { url, fmt, isExternal, safeJson } from '../lib/utils';
 
 const sortedEvents = [...events].sort((a, b) => a.start.localeCompare(b.start));
 const offers = [
@@ -85,7 +85,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
 
   <!-- TILTED RED PUNK MARQUEE -->
   <div class="marquee-wrap">
-    <div class="marquee" aria-label={`Naše vrednote: ${values.join(', ')}`}>
+    <div class="marquee" role="region" aria-label={`Naše vrednote: ${values.join(', ')}`} data-marquee>
       <div class="marquee__track" aria-hidden="true">
         {
           [...values, ...values, ...values, ...values].map((v, i) => (
@@ -96,6 +96,10 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
           ))
         }
       </div>
+      <button type="button" class="marquee__pause" data-marquee-toggle aria-pressed="false" aria-label="Ustavi premikanje traku vrednot">
+        <span class="mp-pause"><Icon name="Pause" size={14} /></span>
+        <span class="mp-play"><Icon name="Play" size={14} /></span>
+      </button>
     </div>
   </div>
 
@@ -104,7 +108,6 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Kaj je KMŠ?</p>
           <h2>Vse za <RansomWord text="BOLJŠI" seed={2} /> študentski vsakdan.</h2>
         </div>
         <a href={url('/o-nas/')} class="link-arrow">Spoznaj klub <Icon name="ArrowRight" /></a>
@@ -154,8 +157,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Napovednik</p>
-          <h2 class="h-with-doodle">Kaj se <RansomWord text="DOGAJA" seed={1} />?<Doodle name="bolt" class="inline-doodle" /></h2>
+          <h2 class="h-with-doodle">Kaj se <RansomWord text="DOGAJA" seed={1} punct="?" /><Doodle name="bolt" class="inline-doodle" /></h2>
         </div>
         <a href={url('/dogodki/')} class="link-arrow">Vsi dogodki <Icon name="ArrowRight" /></a>
       </div>
@@ -175,11 +177,10 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Projekti</p>
           <h2>Od <RansomWord text="LENTA" seed={4} /> do božične večerje.</h2>
         </div>
         <div class="rail-controls">
-          <div class="rail-nav" aria-label="Pomik po projektih">
+          <div class="rail-nav" role="group" aria-label="Pomik po projektih">
             <button type="button" class="rail-btn" data-rail-prev aria-label="Prejšnji projekti"><Icon name="ArrowLeft" size={18} /></button>
             <button type="button" class="rail-btn" data-rail-next aria-label="Naslednji projekti"><Icon name="ArrowRight" size={18} /></button>
           </div>
@@ -187,7 +188,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         </div>
       </div>
     </div>
-    <div class="rail" tabindex="0" aria-label="Projekti KMŠ – drsni seznam" data-rail>
+    <div class="rail" tabindex="0" role="region" aria-label="Projekti KMŠ – drsni seznam" data-rail>
       {
         projects.map((p, i) => (
           <a href={url(`/projekti/#${p.id}`)} class="rail__item card card--hover">
@@ -224,7 +225,6 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         </div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">Pisarna · Vetrinjska 30</p>
         <h2>Kava čez dan, <RansomWord text="ŠPILI" seed={3} /> v petek.</h2>
         <p class="lead">Coworking v centru mesta, dobra kava, torkova predavanja in petkovi koncerti mladih bendov.</p>
         <OpenStatus rules={pisarnaHours} />
@@ -240,8 +240,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Novice in razpisi</p>
-          <h2>Sveže iz <RansomWord text="KLUBA" seed={5} />.</h2>
+          <h2>Sveže iz <RansomWord text="KLUBA" seed={5} punct="." /></h2>
           <span class="hand-note news-hand" aria-hidden="true">klikni izrezek za branje! <Doodle name="arrow-down" class="news-hand__arrow" /></span>
         </div>
         <a href={url('/novice/')} class="link-arrow">Vse novice <Icon name="ArrowRight" /></a>
@@ -249,19 +248,21 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
       <div class="grid grid-3 clippings-grid">
         {
           topNews.map((n, i) => (
-            <button
-              type="button"
+            <article
               class:list={['news-clip clipping tape reveal', { 'tape--red': i === 0 }]}
               style={`--tilt:${i === 0 ? '-1.6deg' : i === 1 ? '1.3deg' : '-1deg'}`}
-              data-news-open={n.id}
             >
               <div class="news-clip__meta">
                 <span class="stamp">{n.tag}</span>
                 <time datetime={n.date}>{fmt.day(n.date)}. {fmt.monthShort(n.date)}</time>
               </div>
-              <h3>{n.title}</h3>
-              <span class="news-clip__more">Preberi <Icon name="ArrowRight" size={16} /></span>
-            </button>
+              <h3>
+                <button type="button" class="news-clip__btn" data-news-open={n.id}>
+                  {n.title}
+                </button>
+              </h3>
+              <span class="news-clip__more" aria-hidden="true">Preberi <Icon name="ArrowRight" size={16} /></span>
+            </article>
           ))
         }
       </div>
@@ -279,7 +280,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
       </a>
       <a href={url('/sodeluj/#ideja')} class="cta-tile card card--hover tape tape--red reveal" style="--bg:var(--sun)">
         <Doodle name="spark" class="cta-tile__doodle" />
-        <h3>Imaš <RansomWord text="IDEJO" size="section" seed={4} />?</h3>
+        <h3>Imaš <RansomWord text="IDEJO" size="section" seed={4} punct="?" /></h3>
         <p>Koncert, predavanje, izlet ali dobrodelna akcija — povej in izpeljemo skupaj.</p>
         <span class="link-arrow">Predlagaj <Icon name="ArrowRight" /></span>
       </a>
@@ -301,7 +302,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
       </a>
     </div>
   </dialog>
-  <script type="application/json" id="home-news-data" set:html={JSON.stringify(topNews)} />
+  <script type="application/json" id="home-news-data" set:html={safeJson(topNews)} />
 </Base>
 
 <style>
@@ -557,8 +558,36 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     width: max-content;
     animation: marquee 34s linear infinite;
   }
-  .marquee:hover .marquee__track {
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track,
+  .marquee.is-paused .marquee__track {
     animation-play-state: paused;
+  }
+  .marquee__pause {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--sun);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--cream);
+  }
+  .marquee__pause .mp-play {
+    display: none;
+  }
+  .marquee.is-paused .marquee__pause .mp-pause {
+    display: none;
+  }
+  .marquee.is-paused .marquee__pause .mp-play {
+    display: inline-flex;
   }
   .marquee__item {
     display: inline-flex;
@@ -836,10 +865,6 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     padding-top: 10px;
   }
   .news-clip {
-    appearance: none;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -848,6 +873,21 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
       repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(23, 18, 15, 0.04) 28px),
       var(--paper);
     transform: rotate(var(--tilt, 0deg));
+  }
+  .news-clip__btn {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+  }
+  .news-clip__btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .news-clip__btn:focus-visible::after {
+    outline: 3px solid var(--kms);
+    outline-offset: 3px;
   }
   .news-clip__meta {
     display: flex;
@@ -1064,7 +1104,7 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
         if (item.external) {
           link.target = '_blank';
           link.rel = 'noopener';
-          $n('[data-nm-link-label]').textContent = 'Odpri uradno objavo';
+          $n('[data-nm-link-label]').textContent = item.resolvedHref.endsWith('/novice/') ? 'Odpri arhiv novic' : 'Odpri uradno objavo';
         } else {
           link.removeAttribute('target');
           link.removeAttribute('rel');
@@ -1077,6 +1117,15 @@ const topNews = news.slice(0, 3).map((n, idx) => ({
     nModal.addEventListener('click', (e) => e.target === nModal && nModal.close());
     nModal.addEventListener('close', () => opener?.focus());
   }
+
+  // Ročni premor drsečega traku vrednot (WCAG 2.2.2).
+  const marqueeEl = document.querySelector<HTMLElement>('[data-marquee]');
+  const marqueeToggle = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+  marqueeToggle?.addEventListener('click', () => {
+    const paused = marqueeEl?.classList.toggle('is-paused') ?? false;
+    marqueeToggle.setAttribute('aria-pressed', String(paused));
+    marqueeToggle.setAttribute('aria-label', paused ? 'Nadaljuj premikanje traku vrednot' : 'Ustavi premikanje traku vrednot');
+  });
 
   // Igriv srček v heroju: ob kliku spusti nekaj rdečih srčkov.
   const heartBtn = document.querySelector<HTMLButtonElement>('[data-heart-burst]');

@@ -22,6 +22,7 @@ export interface KmsEvent {
   price: string;
   membersOnly?: boolean;
   signup?: string; // opis prijave
+  signupUrl?: string; // povezava ali mailto za prijavo
   excerpt: string;
   description: string;
 }
@@ -62,6 +63,7 @@ export const events: KmsEvent[] = [
     location: 'Maribor (lokacija sporočena prostovoljcem)',
     price: 'Prostovoljska akcija',
     signup: 'Prijava prostovoljcev na info@klub-kms.si',
+    signupUrl: 'mailto:info@klub-kms.si?subject=Prijava%20prostovoljca%20%E2%80%93%20Bo%C5%BEi%C4%8Dna%20ve%C4%8Derja',
     excerpt: 'Aktivisti KMŠ že tradicionalno pripravimo praznično večerjo. Potrebujemo tvoje roke!',
     description:
       'Vsako leto aktivisti KMŠ prostovoljno pripravimo in postrežemo božično večerjo za brezdomne. Iščemo prostovoljce za kuhanje, strežbo in pospravljanje. Vsaka ura pomaga.',
@@ -100,6 +102,7 @@ export const events: KmsEvent[] = [
     location: 'Pisarna, Vetrinjska ulica 30',
     price: 'Brezplačno',
     signup: 'Prijava dijakov na info@klub-kms.si',
+    signupUrl: 'mailto:info@klub-kms.si?subject=Prijava%20na%20brezpla%C4%8Dne%20in%C5%A1trukcije',
     excerpt: 'Matematika, fizika, angleščina – študenti pomagajo dijakom pred koncem ocenjevalnega obdobja.',
     description:
       'Študenti prostovoljci dijakom pomagajo pri matematiki, fiziki, kemiji in jezikih. Če si študent in bi želel_a inštruirati, se nam pridruži kot prostovoljec.',
@@ -124,6 +127,7 @@ export const events: KmsEvent[] = [
     end: '2027-02-05T22:30',
     location: 'Pisarna, Vetrinjska ulica 30',
     price: '3 € / člani brezplačno',
+    membersOnly: true,
     excerpt: 'Mladi komiki preizkušajo nov material. Smeh zagotovljen (skoraj).',
     description:
       'Večer stand-up komedije z mladimi slovenskimi komiki. Člani KMŠ imajo vstop brezplačen – izkaznico pokaži na vhodu.',
@@ -138,6 +142,7 @@ export const events: KmsEvent[] = [
     price: '10 € za člane',
     membersOnly: true,
     signup: 'Prijava obvezna, število mest omejeno.',
+    signupUrl: 'mailto:info@klub-kms.si?subject=Prijava%20%E2%80%93%20Zimski%20izlet%20na%20Pohorje',
     excerpt: 'Sankanje, pohod in topel čaj – dan na snegu z družbo KMŠ.',
     description:
       'Organiziran prevoz na Pohorje, sankanje in krajši pohod, na koncu pa topel obrok. Cena vključuje prevoz in kosilo.',

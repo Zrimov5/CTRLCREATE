@@ -9,8 +9,7 @@ import { site } from '../data/site';
 <section class="newsletter section--red" id="newsletter" aria-labelledby="nl-title">
   <div class="container newsletter__inner">
     <div class="newsletter__copy">
-      <p class="eyebrow">Newsletter</p>
-      <h2 id="nl-title">Nič več zamujenih <RansomWord text="ŽUROV" size="section" seed={2} />.</h2>
+      <h2 id="nl-title">Nič več zamujenih <RansomWord text="ŽUROV" size="section" seed={2} punct="." /></h2>
       <p class="lead">
         Novi dogodki, ugodnosti za člane in priložnosti v tvoj nabiralnik. Odjava z enim klikom.
       </p>
@@ -20,7 +19,13 @@ import { site } from '../data/site';
       </div>
     </div>
 
-    <form class="newsletter__form card" data-newsletter action={site.newsletterAction || undefined} method="post" novalidate>
+    <form
+      class="newsletter__form card"
+      data-newsletter
+      action={site.newsletterAction || undefined}
+      method={site.newsletterAction ? 'post' : undefined}
+      novalidate
+    >
       <div class="field">
         <label for="nl-email">E-poštni naslov <span aria-hidden="true">*</span></label>
         <input class="input" id="nl-email" name="EMAIL" type="email" autocomplete="email" placeholder="ime@primer.si" required />
@@ -38,8 +43,13 @@ import { site } from '../data/site';
       <button class="btn btn--ink btn--lg" type="submit">
         <Icon name="Send" size={20} /> Prijavi me
       </button>
+      {!site.newsletterAction && (
+        <noscript>
+          <p class="form-msg form-msg--err is-visible">Prijava na newsletter v prototipu zahteva omogočen JavaScript. Piši nam na {site.email}.</p>
+        </noscript>
+      )}
       <p class="form-msg form-msg--ok" role="status" data-ok>
-        <Icon name="PartyPopper" /> <span>Juhu! Prijava uspela – prvi newsletter prispe kmalu.</span>
+        <Icon name="Info" /> <span>Demo način prototipa: obrazec deluje, vendar v predogledu podatkov ne pošilja. Za pravo prijavo se obrazec poveže s sistemom KMŠ.</span>
       </p>
       <p class="form-msg form-msg--err" role="alert" data-err>
         <Icon name="CircleAlert" /> <span data-err-text></span>

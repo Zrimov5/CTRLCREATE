@@ -4,13 +4,18 @@ import Icon from './Icon.astro';
 import { nav, JOIN_URL } from '../data/site';
 import { events } from '../data/events';
 import { projects, news, faq } from '../data/content';
-import { url, fmt, isExternal } from '../lib/utils';
+import { url, fmt, isExternal, safeJson } from '../lib/utils';
+
+interface Props {
+  hideNewsletter?: boolean;
+}
+const { hideNewsletter = false } = Astro.props;
 
 const items = [
   { group: 'Hitro', label: 'Včlani se v KMŠ', hint: 'Spletna prijavnica', href: JOIN_URL, external: true },
   { group: 'Hitro', label: 'Preveri pogoje za članstvo', hint: '2 vprašanji', href: url('/clanstvo/#preveri') },
   { group: 'Hitro', label: 'Predlagaj idejo', hint: 'Sodeluj', href: url('/sodeluj/#ideja') },
-  { group: 'Hitro', label: 'Prijava na newsletter', hint: 'Na dnu vsake strani', href: '#newsletter' },
+  { group: 'Hitro', label: 'Prijava na newsletter', hint: hideNewsletter ? 'Na domači strani' : 'Na dnu strani', href: hideNewsletter ? url('/#newsletter') : '#newsletter' },
   ...events.map((e) => ({ group: 'Dogodki', label: e.title, hint: fmt.date(e.start), href: url(`/dogodki/#${e.id}`), end: e.end })),
   { group: 'Strani', label: 'Domov', hint: '', href: url('/') },
   ...nav.map((n) => ({ group: 'Strani', label: n.label, hint: '', href: url(n.href) })),
@@ -25,13 +30,13 @@ const items = [
     <div class="cmdk__search">
       <Icon name="Search" size={20} />
       <input
-        type="search"
+        type="text"
         placeholder="Kaj iščeš? Dogodek, projekt, stran …"
         aria-label="Iskanje"
         autocomplete="off"
         data-cmdk-input
         role="combobox"
-        aria-expanded="true"
+        aria-expanded="false"
         aria-controls="cmdk-list"
       />
       <button type="button" class="cmdk__esc" data-cmdk-close aria-label="Zapri iskanje">Esc</button>
@@ -40,7 +45,7 @@ const items = [
     <p class="cmdk__empty" data-cmdk-empty hidden>Ni zadetkov. Poskusi z drugo besedo – ali nam <a href={url('/sodeluj/#ideja')}>predlagaj idejo</a>!</p>
     <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> premik</span><span><kbd>Enter</kbd> odpri</span><span><kbd>Esc</kbd> zapri</span></div>
   </div>
-  <script type="application/json" data-cmdk-data set:html={JSON.stringify(items)} />
+  <script type="application/json" data-cmdk-data set:html={safeJson(items)} />
 </dialog>
 
 <style is:global>
@@ -238,10 +243,18 @@ const items = [
       list.append(li);
     });
     empty.hidden = results.length > 0;
-    input.setAttribute('aria-activedescendant', results.length ? `cmdk-opt-${active}` : '');
+    if (results.length) {
+      input.setAttribute('aria-activedescendant', `cmdk-opt-${active}`);
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
   }
 
   function highlight() {
+    if (!results.length) {
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
     list.querySelectorAll('.cmdk__item').forEach((li) => li.setAttribute('aria-selected', String(li.id === `cmdk-opt-${active}`)));
     input.setAttribute('aria-activedescendant', `cmdk-opt-${active}`);
     list.querySelector(`#cmdk-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
@@ -254,12 +267,14 @@ const items = [
     active = 0;
     render();
     dlg.showModal();
+    input.setAttribute('aria-expanded', 'true');
     input.focus();
   }
 
   function close() {
     if (dlg.open) dlg.close();
   }
+  dlg.addEventListener('close', () => input.setAttribute('aria-expanded', 'false'));
 
   document.querySelectorAll('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
   dlg.querySelector('[data-cmdk-close]')!.addEventListener('click', close);
@@ -272,14 +287,17 @@ const items = [
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      active = (active + 1) % Math.max(results.length, 1);
+      if (!results.length) return;
+      active = (active + 1) % results.length;
       highlight();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      active = (active - 1 + results.length) % Math.max(results.length, 1);
+      if (!results.length) return;
+      active = (active - 1 + results.length) % results.length;
       highlight();
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      if (!results.length) return;
       list.querySelector<HTMLAnchorElement>(`#cmdk-opt-${active} a`)?.click();
     }
   });

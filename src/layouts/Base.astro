@@ -50,9 +50,9 @@ const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih štude
     </main>
     {!hideNewsletter && <Newsletter />}
     <Footer />
-    <CommandPalette />
+    <CommandPalette hideNewsletter={hideNewsletter} />
 
-    <a href={JOIN_URL} target="_blank" rel="noopener" class="fab-join" data-fab aria-label="Včlani se v KMŠ (odpre spletno prijavnico)">
+    <a href={JOIN_URL} target="_blank" rel="noopener" class="fab-join" data-fab inert aria-label="Včlani se v KMŠ (odpre spletno prijavnico)">
       <Icon name="Heart" size={20} /> Včlani se
     </a>
 
@@ -74,10 +74,14 @@ const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih štude
         font-weight: 800;
         text-decoration: none;
         box-shadow: var(--shadow);
+        visibility: hidden;
         transform: translateY(120px);
-        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition:
+          transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+          visibility 0.3s;
       }
       .fab-join.is-visible {
+        visibility: visible;
         transform: none;
       }
       @media (max-width: 1200px) {
@@ -111,8 +115,13 @@ const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih štude
       });
       ctas.forEach((c) => ctaObserver.observe(c));
       function update() {
-        fab?.classList.toggle('is-visible', window.scrollY > 500 && visible.size === 0);
+        const show = window.scrollY > 500 && visible.size === 0;
+        if (fab) {
+          fab.classList.toggle('is-visible', show);
+          fab.inert = !show;
+        }
       }
+      update();
       window.addEventListener('scroll', update, { passive: true });
 
       // Žive oznake odštevanja za prihajajoče dogodke ("Danes!", "Jutri", "Čez X dni").
@@ -133,7 +142,7 @@ const fullTitle = title ? `${title} · KMŠ` : 'KMŠ – Klub mariborskih štude
           el.textContent = 'Jutri!';
           el.hidden = false;
         } else if (days <= 14) {
-          el.textContent = days === 2 ? 'Čez 2 dni' : `Čez ${days} dni`;
+          el.textContent = `Čez ${days} dni`;
           el.hidden = false;
         }
       });

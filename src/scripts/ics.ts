@@ -16,6 +16,30 @@ const toIcsLocal = (iso: string) => iso.replace(/[-:]/g, '').slice(0, 13) + '00'
 
 const escape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
 
+/** Pregib vrstic na največ 75 oktetov (RFC 5545), brez rezanja UTF-8 znakov. */
+function foldLine(line: string): string {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const parts: string[] = [];
+  let cur = '';
+  let bytes = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const chBytes = enc.encode(ch).length;
+    if (bytes + chBytes > limit && cur) {
+      parts.push(cur);
+      cur = ` ${ch}`;
+      bytes = 1 + chBytes;
+      limit = 75;
+    } else {
+      cur += ch;
+      bytes += chBytes;
+    }
+  }
+  if (cur) parts.push(cur);
+  return parts.join('\r\n');
+}
+
 export function buildIcs(e: IcsEvent): string {
   const now = new Date();
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
@@ -49,7 +73,9 @@ export function buildIcs(e: IcsEvent): string {
     `DESCRIPTION:${escape(e.description)}`,
     'END:VEVENT',
     'END:VCALENDAR',
-  ].join('\r\n');
+  ]
+    .map(foldLine)
+    .join('\r\n');
 }
 
 export function downloadIcs(e: IcsEvent) {

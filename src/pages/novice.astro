@@ -6,7 +6,7 @@ import RansomWord from '../components/RansomWord.astro';
 import Doodle from '../components/Doodle.astro';
 import { news } from '../data/content';
 import { photos } from '../data/site';
-import { fmt, url, isExternal } from '../lib/utils';
+import { fmt, url, isExternal, safeJson } from '../lib/utils';
 
 const tags = [...new Set(news.map((n) => n.tag))];
 const items = news.map((n, idx) => ({
@@ -23,7 +23,6 @@ const [featured, ...rest] = items;
 
 <Base title="Novice" description="Aktualne novice, uradne objave, razpisi za volitve in vabila na skupščine Kluba mariborskih študentov.">
   <PageHero
-    eyebrow="Novice in objave"
     lead="Uradne objave, razpisi za volitve in sveže novice. Klikni na izrezek za podrobnosti."
   >
     <Fragment slot="title">Kaj je <RansomWord text="NOVEGA" size="hero" seed={1} /> v klubu?</Fragment>
@@ -40,15 +39,19 @@ const [featured, ...rest] = items;
 
   <section class="section section--tight" style="padding-top:0">
     <div class="container">
-      <button type="button" class="featured tape tape--red" data-featured-tag={featured.tag} data-news-open={featured.id}>
+      <article class="featured tape tape--red" data-featured-tag={featured.tag}>
         <Doodle name="star" class="featured__star" />
         <div class="meta">
           <span class="chip chip--sun">Izpostavljeno · {featured.tag}</span>
           <time datetime={featured.date}>{featured.dateLabel}</time>
         </div>
-        <h2>{featured.title}</h2>
-        <span class="link-arrow">Preberi razpis <Icon name="ArrowRight" /></span>
-      </button>
+        <h2>
+          <button type="button" class="clip-btn" data-news-open={featured.id}>
+            {featured.title}
+          </button>
+        </h2>
+        <span class="link-arrow" aria-hidden="true">Preberi razpis <Icon name="ArrowRight" /></span>
+      </article>
 
       <div class="news-filter" role="group" aria-label="Filtriraj novice">
         <button type="button" class="fchip" aria-pressed="true" data-tag="all">Vse ({news.length})</button>
@@ -60,24 +63,27 @@ const [featured, ...rest] = items;
           ))
         }
       </div>
+      <p class="sr-only" role="status" aria-live="polite" data-news-count></p>
 
       <div class="clip-board">
         {
           rest.map((n, i) => (
-            <button
-              type="button"
+            <article
               class:list={['clip-card clipping tape', { 'tape--red': i % 3 === 0 }]}
               style={`--tilt:${i % 3 === 0 ? '-1.4deg' : i % 3 === 1 ? '1.2deg' : '-0.8deg'}`}
               data-tag={n.tag}
-              data-news-open={n.id}
             >
               <div class="clip-card__meta">
                 <span class="stamp">{n.tag}</span>
                 <time datetime={n.date}>{n.day}. {n.mon}</time>
               </div>
-              <h3>{n.title}</h3>
-              <span class="clip-card__go">Preberi <Icon name="ArrowRight" size={16} /></span>
-            </button>
+              <h3>
+                <button type="button" class="clip-btn" data-news-open={n.id}>
+                  {n.title}
+                </button>
+              </h3>
+              <span class="clip-card__go" aria-hidden="true">Preberi <Icon name="ArrowRight" size={16} /></span>
+            </article>
           ))
         }
       </div>
@@ -103,7 +109,7 @@ const [featured, ...rest] = items;
       </a>
     </div>
   </dialog>
-  <script type="application/json" id="page-news-data" set:html={JSON.stringify(items)} />
+  <script type="application/json" id="page-news-data" set:html={safeJson(items)} />
 </Base>
 
 <style>
@@ -136,11 +142,8 @@ const [featured, ...rest] = items;
     margin-bottom: 3px;
   }
   .featured {
-    appearance: none;
-    font: inherit;
-    text-align: left;
+    position: relative;
     width: 100%;
-    cursor: pointer;
     display: grid;
     gap: 12px;
     padding: clamp(26px, 4vw, 44px);
@@ -151,6 +154,24 @@ const [featured, ...rest] = items;
     color: var(--cream);
     box-shadow: 7px 7px 0 var(--kms);
     transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .clip-btn {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+  }
+  .clip-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .clip-btn:focus-visible::after {
+    outline: 3px solid var(--kms);
+    outline-offset: 3px;
+  }
+  .featured .clip-btn:focus-visible::after {
+    outline-color: #fff;
   }
   .featured:hover {
     transform: translate(-3px, -3px);
@@ -227,10 +248,6 @@ const [featured, ...rest] = items;
     padding-top: 8px;
   }
   .clip-card {
-    appearance: none;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -355,12 +372,24 @@ const [featured, ...rest] = items;
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.news-filter .fchip')];
   const cards = [...document.querySelectorAll<HTMLElement>('.clip-card')];
   const featured = document.querySelector<HTMLElement>('[data-featured-tag]');
+  const countEl = document.querySelector<HTMLElement>('[data-news-count]');
+  const pr = new Intl.PluralRules('sl');
+  const pluralNews = (n: number) => ({ one: 'objava', two: 'objavi', few: 'objave', other: 'objav' })[pr.select(n) as 'one' | 'two' | 'few' | 'other'];
+
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
       const tag = c.dataset.tag;
-      if (featured) featured.hidden = tag !== 'all' && featured.dataset.featuredTag !== tag;
-      cards.forEach((r) => (r.hidden = tag !== 'all' && r.dataset.tag !== tag));
+      let shown = 0;
+      if (featured) {
+        featured.hidden = tag !== 'all' && featured.dataset.featuredTag !== tag;
+        if (!featured.hidden) shown++;
+      }
+      cards.forEach((r) => {
+        r.hidden = tag !== 'all' && r.dataset.tag !== tag;
+        if (!r.hidden) shown++;
+      });
+      if (countEl) countEl.textContent = `Prikazanih ${shown} ${pluralNews(shown)}.`;
     }),
   );
 
@@ -385,7 +414,7 @@ const [featured, ...rest] = items;
       if (item.external) {
         link.target = '_blank';
         link.rel = 'noopener';
-        $('[data-nm-link-label]').textContent = 'Odpri uradno objavo';
+        $('[data-nm-link-label]').textContent = item.resolvedHref.endsWith('/novice/') ? 'Odpri arhiv novic' : 'Odpri uradno objavo';
       } else {
         link.removeAttribute('target');
         link.removeAttribute('rel');

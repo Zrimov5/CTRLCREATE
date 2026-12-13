@@ -27,7 +27,6 @@ const opportunities = [
 
 <Base title="Sodeluj" description="Postani aktivist, prostovoljec ali predlagaj svojo idejo za dogodek pri Klubu mariborskih študentov.">
   <PageHero
-    eyebrow="Priložnosti za mlade"
     lead="Postani aktivist, pomagaj kot prostovoljec ali predlagaj dogodek — pomagamo ti ga izpeljati."
   >
     <Fragment slot="title">Ne samo obiskuj.<br /><RansomWord text="SOUSTVARJAJ" size="section" seed={2} /></Fragment>
@@ -52,8 +51,7 @@ const opportunities = [
   <section class="section section--paper" id="aktivist">
     <div class="container activist">
       <div class="reveal">
-        <p class="eyebrow">Postani aktivist</p>
-        <h2>Postani <RansomWord text="AKTIVIST" seed={3} />.</h2>
+        <h2>Postani <RansomWord text="AKTIVIST" seed={3} punct="." /></h2>
         <p class="lead">
           Imaš ustvarjalno žilico, znaš kreativno razmišljati in povedati svoje mnenje? Te veseli organiziranje dogodkov, fotografija,
           video, marketing, oblikovanje ali PR? Potem si prava oseba za našo ekipo.
@@ -93,7 +91,6 @@ const opportunities = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Več priložnosti</p>
           <h2>Najdi svojo vlogo.</h2>
         </div>
         <p>Ni ti treba biti aktivist, da sodeluješ. Izberi, kar ti ustreza, in nam piši – odgovorimo hitro.</p>
@@ -124,7 +121,6 @@ const opportunities = [
   <section class="section section--ink" id="ideja">
     <div class="container idea">
       <div class="reveal">
-        <p class="eyebrow">Predlagaj idejo</p>
         <h2>Kaj bi ti dodal_a študentskemu Mariboru?</h2>
         <p class="lead">Predavanje, koncert, izlet, delavnica, dobrodelna akcija ali nekaj, česar še ni bilo. Povej nam – vsak predlog preberemo.</p>
         <ol class="idea__steps">
@@ -160,8 +156,8 @@ const opportunities = [
         </div>
         <div class="field">
           <label for="i-idea">Opiši svojo idejo *</label>
-          <textarea class="textarea" id="i-idea" name="idea" required maxlength="1500" placeholder="Kaj, za koga, kdaj … čim bolj konkretno, tem bolje!"></textarea>
-          <span class="counter" data-counter aria-live="polite">0 / 1500</span>
+          <textarea class="textarea" id="i-idea" name="idea" required maxlength="1500" aria-describedby="i-idea-count" placeholder="Kaj, za koga, kdaj … čim bolj konkretno, tem bolje!"></textarea>
+          <span class="counter" id="i-idea-count" data-counter>0 / 1500</span>
         </div>
         <label class="check">
           <input type="checkbox" name="help" />

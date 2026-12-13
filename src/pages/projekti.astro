@@ -17,15 +17,14 @@ const accents = [
   { bg: 'var(--c-solidarnost)', fg: 'var(--ink)' },
   { bg: 'var(--c-kultura)', fg: 'var(--ink)' },
 ];
-const areas = [...new Set(projects.map((p) => p.area))];
+const areas = [...new Set(projects.flatMap((p) => p.areas ?? [p.area]))];
 ---
 
 <Base title="Projekti" description="Projekti Kluba mariborskih študentov: KMŠ Oder, KMŠ Tech, solidarnostne akcije, Študentska svetovalnica in več.">
   <PageHero
-    eyebrow="Projekti"
     lead="Kultura, znanje, solidarnost in podpora — vse skozi celo študijsko leto."
   >
-    <Fragment slot="title">Več kot <RansomWord text="ŽUR" size="hero" seed={5} />.<br />Veliko več.</Fragment>
+    <Fragment slot="title">Več kot <RansomWord text="ŽUR" size="hero" seed={5} /><br />Veliko več.</Fragment>
     <div slot="aside" class="hero-collage">
       <figure class="hc-a tape">
         <img src={photos.pisarnaRoom.src} alt={photos.pisarnaRoom.alt} width="1030" height="687" decoding="async" />
@@ -52,6 +51,7 @@ const areas = [...new Set(projects.map((p) => p.area))];
           ))
         }
       </div>
+      <p class="sr-only" role="status" aria-live="polite" data-proj-count></p>
 
       <div class="projects">
         {
@@ -59,7 +59,7 @@ const areas = [...new Set(projects.map((p) => p.area))];
             <article
               class="project card card--hover reveal"
               id={p.id}
-              data-proj-area={p.area}
+              data-proj-areas={(p.areas ?? [p.area]).join('|')}
               style={`--accent:${accents[i % accents.length].bg}; --accent-fg:${accents[i % accents.length].fg}`}
             >
               <div class="project__side">
@@ -274,15 +274,25 @@ const areas = [...new Set(projects.map((p) => p.area))];
 
 <script>
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.proj-filter .fchip')];
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-proj-area]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-proj-areas]')];
+  const countEl = document.querySelector<HTMLElement>('[data-proj-count]');
+  const pr = new Intl.PluralRules('sl');
+  const pluralProj = (n: number) => ({ one: 'projekt', two: 'projekta', few: 'projekti', other: 'projektov' })[pr.select(n) as 'one' | 'two' | 'few' | 'other'];
+
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      const area = c.dataset.area;
+      const area = c.dataset.area!;
+      let shown = 0;
       cards.forEach((card) => {
-        card.hidden = area !== 'all' && card.dataset.projArea !== area;
-        if (!card.hidden) card.classList.add('is-in');
+        const list = (card.dataset.projAreas || '').split('|');
+        card.hidden = area !== 'all' && !list.includes(area);
+        if (!card.hidden) {
+          card.classList.add('is-in');
+          shown++;
+        }
       });
+      if (countEl) countEl.textContent = `Prikazanih ${shown} ${pluralProj(shown)}.`;
     }),
   );
 </script>

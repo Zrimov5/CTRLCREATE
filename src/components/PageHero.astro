@@ -2,12 +2,11 @@
 import Doodle from './Doodle.astro';
 
 interface Props {
-  eyebrow: string;
   title?: string;
   lead?: string;
   tone?: 'cream' | 'red' | 'ink';
 }
-const { eyebrow, title, lead, tone = 'cream' } = Astro.props;
+const { title, lead, tone = 'cream' } = Astro.props;
 const hasTitleSlot = Astro.slots.has('title');
 ---
 
@@ -16,7 +15,6 @@ const hasTitleSlot = Astro.slots.has('title');
   <Doodle name="spark" class="page-hero__doodle page-hero__doodle--b" />
   <div class="container page-hero__inner">
     <div class="page-hero__copy">
-      <p class="eyebrow">{eyebrow}</p>
       {hasTitleSlot ? <h1><slot name="title" /></h1> : <h1 set:html={title} />}
       {lead && <p class="lead">{lead}</p>}
       <slot />

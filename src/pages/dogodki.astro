@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 import RansomWord from '../components/RansomWord.astro';
 import Doodle from '../components/Doodle.astro';
 import { events, categories, highlights } from '../data/events';
-import { fmt, url } from '../lib/utils';
+import { fmt, url, safeJson } from '../lib/utils';
 import { photos } from '../data/site';
 
 const sorted = [...events].sort((a, b) => a.start.localeCompare(b.start));
@@ -28,7 +28,6 @@ const eventData = sorted.map((e) => ({
 
 <Base title="Dogodki" description="Napovednik dogodkov Kluba mariborskih študentov: koncerti, predavanja, izleti in dobrodelne akcije.">
   <PageHero
-    eyebrow="Napovednik"
     lead="Koncerti, predavanja, izleti in dobrodelne akcije — dodaj v koledar z enim klikom."
   >
     <Fragment slot="title">Vsak teden <RansomWord text="ŠPILI" size="hero" seed={2} /> in dogodki.</Fragment>
@@ -88,7 +87,7 @@ const eventData = sorted.map((e) => ({
 
       <div class="empty card" data-ev-empty hidden>
         <Icon name="CalendarX" size={40} />
-        <h3>Ni dogodkov, ki bi ustrezali filtru.</h3>
+        <h3 data-ev-empty-title>Ni dogodkov, ki bi ustrezali filtru.</h3>
         <p>Pogrešaš kaj? <a href={url('/sodeluj/#ideja')}>Predlagaj svoj dogodek</a> – morda ga organiziramo skupaj.</p>
         <button type="button" class="btn btn--primary btn--sm" data-ev-reset>Pokaži vse dogodke</button>
       </div>
@@ -100,7 +99,6 @@ const eventData = sorted.map((e) => ({
   <section class="section section--ink">
     <div class="container highlights">
       <div>
-        <p class="eyebrow">Vrhunci leta</p>
         <h2>Tega ne smeš zamuditi.</h2>
         <p class="lead">Poleg tedenskega programa vsako leto pripravimo nekaj velikih dogodkov, o katerih se govori še dolgo potem.</p>
         <ul class="hl-list">
@@ -140,14 +138,16 @@ const eventData = sorted.map((e) => ({
       <p class="ev-modal__signup" data-evm-signup hidden><Icon name="Info" size={18} /> <span></span></p>
       <p class="ev-modal__signup ev-modal__past" data-evm-past hidden><Icon name="CalendarX" size={18} /> <span>Ta dogodek je že minil. Poglej, kaj prihaja v napovedniku.</span></p>
       <div class="ev-modal__actions">
+        <a class="btn btn--primary" href="#" data-evm-signup-btn hidden><Icon name="Mail" /> Prijavi se</a>
         <a class="btn btn--primary" href="#" target="_blank" rel="noopener" data-evm-gcal><Icon name="CalendarPlus" /> Google Koledar</a>
         <button type="button" class="btn" data-evm-ics><Icon name="Download" /> Prenesi .ics</button>
         <button type="button" class="btn" data-evm-share><Icon name="Share2" /> <span>Deli</span></button>
       </div>
+      <p class="ev-modal__share-status" role="status" aria-live="polite" data-evm-share-msg></p>
     </div>
   </dialog>
 
-  <script type="application/json" id="events-data" set:html={JSON.stringify(eventData)} />
+  <script type="application/json" id="events-data" set:html={safeJson(eventData)} />
 </Base>
 
 <style>
@@ -440,6 +440,16 @@ const eventData = sorted.map((e) => ({
     gap: 12px;
     margin-top: 20px;
   }
+  .ev-modal__share-status {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--kms);
+    min-height: 1.2em;
+  }
+  .ev-modal__share-status:empty {
+    display: none;
+  }
 </style>
 
 <script>
@@ -454,6 +464,7 @@ const eventData = sorted.map((e) => ({
     price: string;
     description: string;
     signup?: string;
+    signupUrl?: string;
     categoryLabel: string;
     color: string;
     dateLabel: string;
@@ -470,10 +481,12 @@ const eventData = sorted.map((e) => ({
   const members = document.querySelector<HTMLInputElement>('[data-ev-members]')!;
   const count = document.querySelector<HTMLElement>('[data-ev-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-ev-empty]')!;
+  const emptyTitle = document.querySelector<HTMLElement>('[data-ev-empty-title]')!;
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-ev-reset]')!;
   let cat = 'all';
-  const now = Date.now();
 
-  const plural = (n: number) => (n === 1 ? 'dogodek' : n === 2 ? 'dogodka' : n === 3 || n === 4 ? 'dogodki' : 'dogodkov');
+  const pr = new Intl.PluralRules('sl');
+  const plural = (n: number) => ({ one: 'dogodek', two: 'dogodka', few: 'dogodki', other: 'dogodkov' })[pr.select(n) as 'one' | 'two' | 'few' | 'other'];
 
   // Iskanje ne loči šumnikov: "instrukcije" najde "inštrukcije".
   const norm = (s: string) =>
@@ -485,11 +498,15 @@ const eventData = sorted.map((e) => ({
   const texts = new Map(wraps.map((w) => [w, norm(w.dataset.text ?? '')]));
 
   function apply() {
+    const now = Date.now();
     const q = norm(search.value.trim());
+    let totalUpcoming = 0;
     let n = 0;
     wraps.forEach((w) => {
+      const isUpcoming = new Date(w.dataset.end!).getTime() > now;
+      if (isUpcoming) totalUpcoming++;
       const show =
-        new Date(w.dataset.end!).getTime() > now &&
+        isUpcoming &&
         (cat === 'all' || w.dataset.cat === cat) &&
         (!members.checked || w.dataset.members === '1') &&
         (!q || texts.get(w)!.includes(q));
@@ -501,6 +518,10 @@ const eventData = sorted.map((e) => ({
     });
     count.textContent = `${n} ${plural(n)} v napovedniku`;
     empty.hidden = n > 0;
+    if (n === 0) {
+      emptyTitle.textContent = totalUpcoming === 0 ? 'Trenutno ni napovedanih prihodnjih dogodkov.' : 'Ni dogodkov, ki bi ustrezali filtru.';
+      resetBtn.hidden = totalUpcoming === 0;
+    }
   }
 
   chips.forEach((c) =>
@@ -545,12 +566,17 @@ const eventData = sorted.map((e) => ({
     signup.hidden = !e.signup;
     signup.querySelector('span')!.textContent = e.signup ?? '';
     $('[data-evm-share] span').textContent = 'Deli';
+    $('[data-evm-share-msg]').textContent = '';
     const past = new Date(e.end).getTime() <= Date.now();
     $('[data-evm-past]').hidden = !past;
     $('[data-evm-ics]').hidden = past;
+    const signupBtn = modal.querySelector<HTMLAnchorElement>('[data-evm-signup-btn]')!;
+    signupBtn.hidden = past || !e.signupUrl;
+    if (e.signupUrl) signupBtn.href = e.signupUrl;
     const gcal = modal.querySelector<HTMLAnchorElement>('[data-evm-gcal]')!;
     gcal.hidden = past;
     gcal.href = buildGoogleCalendarUrl(e);
+    gcal.classList.toggle('btn--primary', !e.signupUrl);
     if (!modal.open) modal.showModal();
     if (!fromHash) history.replaceState(null, '', `#${id}`);
   }
@@ -561,7 +587,11 @@ const eventData = sorted.map((e) => ({
 
   modal.addEventListener('close', () => {
     history.replaceState(null, '', location.pathname);
-    opener?.focus();
+    if (opener && !opener.closest('[hidden]')) {
+      opener.focus();
+    } else {
+      search.focus();
+    }
   });
   modal.addEventListener('click', (e) => e.target === modal && closeModal());
   $('[data-ev-close]').addEventListener('click', closeModal);
@@ -577,15 +607,19 @@ const eventData = sorted.map((e) => ({
   $('[data-evm-share]').addEventListener('click', async () => {
     if (!current) return;
     const shareUrl = `${location.origin}${location.pathname}#${current.id}`;
+    const msg = $('[data-evm-share-msg]');
     try {
       if (navigator.share) {
         await navigator.share({ title: current.title, text: `${current.title} – ${current.dateLabel}`, url: shareUrl });
+        msg.textContent = 'Dogodek deljen.';
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        $('[data-evm-share] span').textContent = 'Povezava kopirana!';
+        $('[data-evm-share] span').textContent = 'Kopirano!';
+        msg.textContent = 'Povezava do dogodka je kopirana v odložišče.';
       }
-    } catch {
-      /* uporabnik je preklical deljenje */
+    } catch (err) {
+      if ((err as DOMException)?.name === 'AbortError') return;
+      msg.textContent = `Kopiranje ni uspelo – povezava: ${shareUrl}`;
     }
   });
 

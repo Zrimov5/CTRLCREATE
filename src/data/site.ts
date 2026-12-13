@@ -22,15 +22,15 @@ export const site = {
     { name: 'YouTube', handle: 'KMŠ kanal', href: 'https://www.youtube.com/channel/UC2d1WdMgAftMEOMJWur_iBg', icon: 'Youtube' },
   ],
   partners: [
-    { name: 'Zveza ŠKIS', href: 'http://www.skis-zveza.si/' },
-    { name: 'ŠOS', href: 'http://www.studentska-org.si/' },
+    { name: 'Zveza ŠKIS', href: 'https://www.skis-zveza.si/' },
+    { name: 'ŠOS', href: 'https://www.studentska-org.si/' },
   ],
   // Če želiš newsletter povezati z Mailchimpom ipd., sem vpiši "action" URL obrazca.
   // Dokler je prazno, obrazec deluje v demo načinu (prijava se pokaže kot uspešna).
   newsletterAction: '',
   forms: {
-    studentDoc: 'https://www.klub-kms.si/wp-content/uploads/2020/10/KMŠ-pristopna-izjava-2020-študenti.docx',
-    pupilDoc: 'https://www.klub-kms.si/wp-content/uploads/2020/10/KMŠ-pristopna-izjava-2020-dijaki.docx',
+    studentDoc: 'https://www.klub-kms.si/wp-content/uploads/2020/10/KMS%CC%8C-pristopna-izjava-2020-s%CC%8Ctudenti.docx',
+    pupilDoc: 'https://www.klub-kms.si/wp-content/uploads/2020/10/KMS%CC%8C-pristopna-izjava-2020-dijaki.docx',
   },
 };
 

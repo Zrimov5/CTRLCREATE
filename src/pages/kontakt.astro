@@ -9,7 +9,7 @@ import { site, officeHours, photos } from '../data/site';
 ---
 
 <Base title="Kontakt" description="Kontaktni podatki, uradne ure in lokacija Kluba mariborskih študentov na Vetrinjski ulici 30 v Mariboru.">
-  <PageHero eyebrow="Kontakt" lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali stopi v Pisarno.">
+  <PageHero lead="Vprašanje o članstvu, ideja za sodelovanje ali težava s faksom? Piši, pokliči ali stopi v Pisarno.">
     <Fragment slot="title">Oglasi se.<br /><RansomWord text="RADI" size="hero" seed={0} /> pomagamo.</Fragment>
     <OpenStatus rules={officeHours} />
     <div slot="aside" class="hero-aside">
@@ -58,6 +58,7 @@ import { site, officeHours, photos } from '../data/site';
         <span class="cbox__sub">{site.address.city}</span>
       </div>
     </div>
+    <p class="container copy-status" role="status" aria-live="polite" data-copy-status></p>
   </section>
 
   <section class="section section--tight">
@@ -95,6 +96,7 @@ import { site, officeHours, photos } from '../data/site';
           title="Zemljevid: Klub mariborskih študentov, Vetrinjska ulica 30, Maribor"
           src={site.mapEmbed}
           loading="lazy"
+          referrerpolicy="no-referrer"
 ></iframe>
         <a href={site.mapUrl} target="_blank" rel="noopener" class="map__link"><Icon name="Navigation" size={18} /> Odpri večji zemljevid</a>
       </div>
@@ -105,7 +107,6 @@ import { site, officeHours, photos } from '../data/site';
   <section class="section section--paper" id="vprasanje">
     <div class="container two two--form">
       <div>
-        <p class="eyebrow">Študentska svetovalnica</p>
         <h2>Imaš vprašanje o faksu?</h2>
         <p class="lead">
           Prepis, ponavljanje letnika, pavziranje, prehod v višji letnik z manjkajočimi KT, podaljšanje statusa, absolventski staž, plačevanje
@@ -226,6 +227,15 @@ import { site, officeHours, photos } from '../data/site';
   .copy-btn.is-copied {
     background: var(--kms);
     color: #fff;
+  }
+  .copy-status {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--kms);
+  }
+  .copy-status:empty {
+    display: none;
   }
   .cbox__label {
     font-size: 0.8rem;
@@ -396,20 +406,23 @@ import { site, officeHours, photos } from '../data/site';
 <script>
   import { validateForm, openMail } from '../scripts/forms';
 
-  // Kopiranje kontaktnih podatkov z enim klikom.
+  // Kopiranje kontaktnih podatkov z enim klikom (z dostopnim obvestilom).
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
+      const val = btn.dataset.copy!;
+      const span = btn.querySelector('span')!;
       try {
-        await navigator.clipboard.writeText(btn.dataset.copy!);
-        const span = btn.querySelector('span')!;
+        await navigator.clipboard.writeText(val);
         span.textContent = 'Kopirano!';
         btn.classList.add('is-copied');
+        if (copyStatus) copyStatus.textContent = `Kopirano v odložišče: ${val}`;
         setTimeout(() => {
           span.textContent = 'Kopiraj';
           btn.classList.remove('is-copied');
         }, 1800);
       } catch {
-        /* odložišče ni na voljo */
+        if (copyStatus) copyStatus.textContent = `Kopiranje ni uspelo – označi in skopiraj ročno: ${val}`;
       }
     });
   });

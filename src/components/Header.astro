@@ -21,7 +21,7 @@ const isActive = (href: string) => current === href || current.startsWith(href);
 <header class="header" data-header>
   <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
   <div class="container header__inner">
-    <a href={url('/')} class="brand" aria-label="KMŠ – Klub mariborskih študentov, domača stran">
+    <a href={url('/')} class="brand" aria-label="KMŠ – Klub mariborskih študentov, domača stran" aria-current={current === '/' ? 'page' : undefined}>
       <img src={site.logo} alt="" width="96" height="64" class="brand__logo" decoding="async" />
       <span class="brand__text">Klub mariborskih<br />študentov</span>
     </a>
@@ -59,11 +59,11 @@ const isActive = (href: string) => current === href || current.startsWith(href);
   <div class="mobile-menu" id="mobile-menu" data-menu hidden>
     <nav class="container" aria-label="Mobilna navigacija">
       <ul class="mobile-menu__list">
-        <li><a href={url('/')} class:list={{ 'is-active': current === '/' }}>Domov</a></li>
+        <li><a href={url('/')} class:list={{ 'is-active': current === '/' }} aria-current={current === '/' ? 'page' : undefined}>Domov</a></li>
         {
           nav.map((item, i) => (
             <li style={`--i:${i + 1}`}>
-              <a href={url(item.href)} class:list={{ 'is-active': isActive(item.href) }}>
+              <a href={url(item.href)} class:list={{ 'is-active': isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -135,14 +135,14 @@ const isActive = (href: string) => current === href || current.startsWith(href);
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 10px;
+    padding: 3px 11px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--ink);
     color: #fff;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
   .announce__link:hover {
     background: var(--sun);
@@ -435,12 +435,20 @@ const isActive = (href: string) => current === href || current.startsWith(href);
   const announce = document.querySelector<HTMLElement>('[data-announce]');
   const announceClose = document.querySelector<HTMLButtonElement>('[data-announce-close]');
 
-  if (announce && sessionStorage.getItem('kms:announce-dismissed') === '1') {
-    announce.hidden = true;
+  try {
+    if (announce && sessionStorage.getItem('kms:announce-dismissed') === '1') {
+      announce.hidden = true;
+    }
+  } catch {
+    /* shranjevanje je onemogočeno */
   }
   announceClose?.addEventListener('click', () => {
     if (announce) announce.hidden = true;
-    sessionStorage.setItem('kms:announce-dismissed', '1');
+    try {
+      sessionStorage.setItem('kms:announce-dismissed', '1');
+    } catch {
+      /* shranjevanje je onemogočeno */
+    }
   });
 
   const onScroll = () => {

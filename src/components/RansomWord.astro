@@ -4,10 +4,11 @@ interface Props {
   text: string;
   size?: 'hero' | 'section' | 'sm';
   seed?: number;
+  punct?: string;
   class?: string;
 }
 
-const { text, size = 'section', seed = 0, class: className = '' } = Astro.props;
+const { text, size = 'section', seed = 0, punct = '', class: className = '' } = Astro.props;
 
 // Deterministični nagibi, zamiki in izrezane oblike za organski ročni videz.
 const tilts = [-5.5, 3.8, -3.2, 5.2, -4.4, 2.9, -6, 4.1, -2.5, 4.8, -3.9];
@@ -25,27 +26,31 @@ const chars = [...text];
 let letterIdx = 0;
 ---
 
-<span class:list={['ransom', `ransom--${size}`, className]} role="text" aria-label={text}>
-  {
-    chars.map((ch) => {
-      if (ch === ' ') return <span class="ransom__space" aria-hidden="true"> </span>;
-      const idx = letterIdx++;
-      const styleIdx = (idx + seed) % 6;
-      const rot = tilts[(idx + seed) % tilts.length];
-      const dy = shifts[(idx + seed) % shifts.length];
-      const clip = clips[(idx + seed) % clips.length];
-      return (
-        <span class="ransom__wrap" style={`--rot:${rot}deg; --dy:${dy}px`} aria-hidden="true">
-          <span class:list={['ransom__tile', `ransom__tile--${styleIdx}`]} style={`clip-path:${clip}`}>
-            {ch}
+<span class:list={[{ 'ransom-nowrap': Boolean(punct) }]}><span class:list={['ransom', `ransom--${size}`, className]}>
+    <span class="sr-only">{text}</span>
+    {
+      chars.map((ch) => {
+        if (ch === ' ') return <span class="ransom__space" aria-hidden="true"> </span>;
+        const idx = letterIdx++;
+        const styleIdx = (idx + seed) % 6;
+        const rot = tilts[(idx + seed) % tilts.length];
+        const dy = shifts[(idx + seed) % shifts.length];
+        const clip = clips[(idx + seed) % clips.length];
+        return (
+          <span class="ransom__wrap" style={`--rot:${rot}deg; --dy:${dy}px`} aria-hidden="true">
+            <span class:list={['ransom__tile', `ransom__tile--${styleIdx}`]} style={`clip-path:${clip}`}>
+              {ch}
+            </span>
           </span>
-        </span>
-      );
-    })
-  }
-</span>
+        );
+      })
+    }
+  </span>{punct}</span>
 
 <style>
+  .ransom-nowrap {
+    white-space: nowrap;
+  }
   .ransom {
     display: inline-flex;
     flex-wrap: wrap;
@@ -115,7 +120,7 @@ let letterIdx = 0;
   }
   .ransom__tile--5 {
     background: #efe3cf;
-    color: var(--kms);
+    color: var(--kms-600);
     font-family: var(--font-display);
     font-weight: 800;
   }

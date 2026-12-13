@@ -25,7 +25,6 @@ const features = [
 
 <Base title="Pisarna" description="Pisarna na Vetrinjski 30: coworking, kavarna in prizorišče torkovih predavanj ter petkovih koncertov Kluba mariborskih študentov.">
   <PageHero
-    eyebrow="Pisarna · od leta 2017"
     lead="Coworking, dobra kava, torkova predavanja in petkovi koncerti mladih bendov v centru Maribora."
   >
     <Fragment slot="title">Tvoja druga <RansomWord text="DNEVNA" size="hero" seed={3} /> soba.</Fragment>
@@ -37,6 +36,7 @@ const features = [
 
   <section class="section section--paper">
     <div class="container">
+      <h2 class="sr-only">Kaj ponuja Pisarna</h2>
       <div class="grid grid-4">
         {
           features.map((f, i) => (
@@ -57,7 +57,6 @@ const features = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Tedenski ritem</p>
           <h2 class="week-h">Tedenski <RansomWord text="RITEM" seed={1} /><Doodle name="bolt" class="week-bolt" /></h2>
         </div>
         <a href={url('/dogodki/')} class="link-arrow">Celoten napovednik <Icon name="ArrowRight" /></a>
@@ -207,17 +206,7 @@ const features = [
     align-self: end;
   }
   @media (max-width: 800px) {
-    .week-h {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .week-h :global(.week-bolt) {
-    width: 26px;
-    color: var(--kms);
-    transform: rotate(10deg);
-  }
-  .week {
+    .week {
       grid-template-columns: 1fr;
     }
     .day {

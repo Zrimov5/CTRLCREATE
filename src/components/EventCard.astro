@@ -26,9 +26,15 @@ const cat = categories[e.category];
     <h3 class="ev__title">
       {
         linkToPage ? (
-          <a href={url(`/dogodki/#${e.id}`)} class="ev__link">{e.title}</a>
+          <a href={url(`/dogodki/#${e.id}`)} class="ev__link">
+            {e.title}
+            <span class="sr-only"> ({fmt.weekday(e.start)}, {fmt.date(e.start)} ob {fmt.time(e.start)})</span>
+          </a>
         ) : (
-          <button type="button" class="ev__link" data-event-open={e.id}>{e.title}</button>
+          <button type="button" class="ev__link" data-event-open={e.id}>
+            {e.title}
+            <span class="sr-only"> ({fmt.weekday(e.start)}, {fmt.date(e.start)} ob {fmt.time(e.start)})</span>
+          </button>
         )
       }
     </h3>

@@ -11,24 +11,41 @@ const toMin = (hhmm: string) => {
   return h * 60 + m;
 };
 
-function nowInLjubljana() {
+// Dela prosti dnevi v Sloveniji (fiksni MM-DD + premični velikonočni ponedeljek).
+const FIXED_HOLIDAYS = new Set(['01-01', '01-02', '02-08', '04-27', '05-01', '05-02', '06-25', '08-15', '10-31', '11-01', '12-25', '12-26']);
+const MOVABLE_HOLIDAYS = new Set(['2026-04-06', '2027-03-29', '2028-04-17']);
+
+function nowInLjubljana(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Ljubljana',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   const dayIdx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return { day: dayIdx, minutes: (Number(get('hour')) % 24) * 60 + Number(get('minute')) };
+  const mmdd = `${get('month')}-${get('day')}`;
+  const ymd = `${get('year')}-${mmdd}`;
+  return {
+    day: dayIdx,
+    minutes: (Number(get('hour')) % 24) * 60 + Number(get('minute')),
+    holiday: FIXED_HOLIDAYS.has(mmdd) || MOVABLE_HOLIDAYS.has(ymd),
+  };
 }
 
 const dayNames = ['v nedeljo', 'v ponedeljek', 'v torek', 'v sredo', 'v četrtek', 'v petek', 'v soboto'];
 
-export function getStatus(rules: DayRule[]): { open: boolean; text: string } {
-  const { day, minutes } = nowInLjubljana();
+export function getStatus(rules: DayRule[], now = new Date()): { open: boolean; text: string } {
+  const { day, minutes, holiday } = nowInLjubljana(now);
   const slotsFor = (d: number) => rules.find((r) => r.days.includes(d))?.slots ?? [];
+
+  if (holiday) {
+    return { open: false, text: 'Zaprto · praznik' };
+  }
 
   for (const [o, c] of slotsFor(day)) {
     if (minutes >= toMin(o) && minutes < toMin(c)) {

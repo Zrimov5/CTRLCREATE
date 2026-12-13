@@ -9,6 +9,11 @@ export function isExternal(href: string): boolean {
   return /^https?:/.test(href);
 }
 
+/** Varno serializira JSON za vdelavo v <script type="application/json"> (prepreči </script> preboj). */
+export function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 const dateFmt = new Intl.DateTimeFormat('sl-SI', { day: 'numeric', month: 'long', year: 'numeric' });
 const timeFmt = new Intl.DateTimeFormat('sl-SI', { hour: '2-digit', minute: '2-digit' });
 const dayFmt = new Intl.DateTimeFormat('sl-SI', { weekday: 'long' });

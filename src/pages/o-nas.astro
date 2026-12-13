@@ -26,7 +26,6 @@ const timeline = [
 
 <Base title="O nas" description="Spoznaj Klub mariborskih študentov: poslanstvo, vrednote, zgodovino in sestavo organov društva.">
   <PageHero
-    eyebrow="O nas"
     lead="Že več kot 25 let skrbimo za boljši položaj mariborskih študentov in popestritev njihovega vsakdana."
   >
     <Fragment slot="title">Skupnost, ki <RansomWord text="PREMIKA" size="hero" seed={4} /> Maribor.</Fragment>
@@ -39,7 +38,6 @@ const timeline = [
   <section class="section section--paper">
     <div class="container mission">
       <div class="reveal">
-        <p class="eyebrow">Poslanstvo</p>
         <h2>Zakaj obstajamo?</h2>
       </div>
       <div class="reveal">
@@ -61,7 +59,6 @@ const timeline = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Vrednote</p>
           <h2>Pet stvari, ki nas povezujejo.</h2>
         </div>
       </div>
@@ -88,7 +85,6 @@ const timeline = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Naša zgodba</p>
           <h2>Od prvih idej do Pisarne.</h2>
         </div>
       </div>
@@ -112,8 +108,7 @@ const timeline = [
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <p class="eyebrow">Ekipa in organi društva</p>
-          <h2>Kdo vodi <RansomWord text="KMŠ" seed={0} />?</h2>
+          <h2>Kdo vodi <RansomWord text="KMŠ" seed={0} punct="?" /></h2>
         </div>
         <p>
           Najvišji organ društva je <strong>skupščina</strong>, ki jo sestavljajo vsi člani. Skupščina voli tri glavne organe, ki skrbijo
@@ -172,7 +167,6 @@ const timeline = [
   <section class="section section--tight section--paper">
     <div class="container partners">
       <div>
-        <p class="eyebrow">Povezani smo</p>
         <h2>Del večje študentske mreže.</h2>
         <p class="lead">KMŠ je član Zveze študentskih klubov Slovenije (Zveza ŠKIS) in deluje v okviru Študentske organizacije Slovenije (ŠOS).</p>
       </div>
@@ -537,9 +531,14 @@ const timeline = [
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => select(t));
       t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        const next = tabs[(i + d + tabs.length) % tabs.length];
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx === -1) return;
+        e.preventDefault();
+        const next = tabs[nextIdx];
         select(next);
         next.focus();
       });

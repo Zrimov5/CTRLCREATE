@@ -21,7 +21,8 @@ const brands: Record<string, string> = {
 let svg = brands[name] ?? (lucide as Record<string, string>)[name];
 if (!svg) throw new Error(`Icon "${name}" ne obstaja v lucide-static.`);
 
-const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true" focusable="false"';
 svg = svg
   .trim()
   .replace(/<svg([^>]*)>/, (_m, attrs: string) => {

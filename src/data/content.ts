@@ -5,6 +5,7 @@ export interface Project {
   title: string;
   icon: string;
   area: string;
+  areas?: string[];
   text: string;
   bullets: string[];
   cta?: { label: string; href: string };
@@ -24,6 +25,7 @@ export const projects: Project[] = [
     title: 'Torki in petki v Pisarni',
     icon: 'Mic',
     area: 'Kultura in znanje',
+    areas: ['Kultura', 'Znanje'],
     text: 'Ob torkih predavanja in debate, ob petkih koncerti mladih glasbenikov, vmes stand-up in open mic večeri.',
     bullets: ['Torkova predavanja', 'Petkovi koncerti', 'Stand-up in open mic'],
     cta: { label: 'Spoznaj Pisarno', href: '/pisarna/' },
